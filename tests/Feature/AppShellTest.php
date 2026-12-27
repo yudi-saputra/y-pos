@@ -2,14 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AppShellTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutVite();
+        $this->actingAs(User::factory()->owner()->create());
     }
 
     public function test_root_renders_dummy_pos_shell(): void
@@ -20,7 +25,8 @@ class AppShellTest extends TestCase
             ->assertSee('Checkout')
             ->assertSee('Laporan')
             ->assertSee('Pengaturan')
-            ->assertSee('Online');
+            ->assertSee('Online')
+            ->assertSee('Keluar');
     }
 
     public function test_shell_uses_ypos_design_tokens(): void

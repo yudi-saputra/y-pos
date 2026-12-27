@@ -87,6 +87,6 @@
 
     <p class="mt-6 text-center text-sm text-[var(--color-text-muted)]">
         Sudah punya akun?
-        <a href="#" class="font-medium text-[var(--color-primary-600)] hover:underline">Masuk disini</a>
+        <a href="{{ route('login') }}" class="font-medium text-[var(--color-primary-600)] hover:underline">Masuk disini</a>
     </p>
 @endsection

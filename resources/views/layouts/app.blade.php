@@ -27,7 +27,34 @@
                         <span class="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]"></span>
                         Online
                     </span>
-                    <span class="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-primary-600)] text-xs font-semibold text-white" aria-label="Akun">YP</span>
+
+                    @auth
+                        @php
+                            $user = auth()->user();
+                            $words = preg_split('/\s+/', trim((string) $user->name));
+                            $initials = collect($words)->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: 'YP';
+                        @endphp
+                        <div class="relative" data-account-menu>
+                            <button type="button" class="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-primary-600)] text-xs font-semibold text-white" aria-label="Akun" aria-haspopup="true" aria-expanded="false" data-account-menu-toggle>
+                                {{ $initials }}
+                            </button>
+                            <div class="absolute right-0 top-full z-40 mt-2 hidden w-56 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]" data-account-menu-panel>
+                                <div class="border-b border-[var(--color-border)] px-3.5 py-3">
+                                    <p class="truncate text-sm font-semibold">{{ $user->name }}</p>
+                                    <p class="truncate text-xs text-[var(--color-text-muted)]">{{ $user->email }}</p>
+                                </div>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="flex w-full items-center gap-2 px-3.5 py-3 text-left text-sm font-medium text-[var(--color-danger)] hover:bg-[var(--color-danger-bg,#FEE2E2)]">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                                        Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @else
+                        <span class="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-primary-600)] text-xs font-semibold text-white" aria-label="Akun">YP</span>
+                    @endauth
                 </div>
             </div>
         </header>
