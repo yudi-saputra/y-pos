@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['uuid', 'name', 'email', 'phone', 'password', 'role', 'is_active'])]
+#[Fillable(['uuid', 'business_id', 'name', 'email', 'phone', 'password', 'role', 'is_active', 'onboarding_done'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -40,6 +40,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'onboarding_done' => 'boolean',
         ];
     }
 
