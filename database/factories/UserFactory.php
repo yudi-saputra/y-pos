@@ -25,12 +25,29 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'uuid' => (string) Str::uuid(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => User::ROLE_KASIR,
+            'is_active' => true,
         ];
+    }
+
+    public function owner(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_OWNER,
+        ]);
+    }
+
+    public function kasir(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_KASIR,
+        ]);
     }
 
     /**
