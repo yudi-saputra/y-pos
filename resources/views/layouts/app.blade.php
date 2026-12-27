@@ -9,6 +9,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased">
+    {{-- Progress bar tipis saat pindah halaman / submit --}}
+    <div class="fixed inset-x-0 top-0 z-50 hidden h-0.5 overflow-hidden bg-[var(--color-primary-100)]" data-page-progress role="progressbar" aria-label="Memuat halaman">
+        <div class="h-full w-1/3 animate-[page-progress_1s_ease-in-out_infinite] bg-[var(--color-primary-600)]"></div>
+    </div>
+
     <div class="mx-auto flex min-h-screen w-full max-w-3xl flex-col">
         <header class="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
             <div class="flex h-14 items-center justify-between gap-3 px-4">

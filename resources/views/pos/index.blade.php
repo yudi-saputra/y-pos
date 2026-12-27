@@ -9,7 +9,18 @@
     </div>
 
     {{-- Placeholder grid produk (Fase 3) --}}
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-2 gap-3" data-loading-skeleton>
+        @for ($i = 0; $i < 4; $i++)
+            <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]" aria-hidden="true">
+                <x-skeleton class="mb-2 aspect-square w-full rounded-[var(--radius-md)]" />
+                <x-skeleton class="h-4 w-3/4" />
+                <x-skeleton class="mt-1.5 h-3 w-1/2" />
+                <x-skeleton class="mt-2 h-4 w-2/5" />
+            </div>
+        @endfor
+    </div>
+
+    <div class="hidden grid grid-cols-2 gap-3" data-loaded-content>
         @foreach (['Skincare', 'Flatshoes', 'Fashion', 'Lainnya'] as $i => $label)
             <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
                 <div class="mb-2 grid aspect-square place-items-center rounded-[var(--radius-md)] bg-[var(--color-primary-50)] text-lg font-semibold text-[var(--color-primary-600)]">
