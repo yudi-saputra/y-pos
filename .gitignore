@@ -27,7 +27,6 @@ Thumbs.db
 /playwright/.cache
 
 # Hanya lokal, jangan di-push
-/deploy/
 /docs/
 /CLAUDE.md
 /AGENTS.md
