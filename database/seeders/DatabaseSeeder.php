@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -20,5 +21,10 @@ class DatabaseSeeder extends Seeder
             'email' => 'owner@ypos.com',
             'password' => 'password',
         ]);
+
+        // Kategori contoh (CLAUDE.md: migrate --seed).
+        foreach (['Skincare' => 'heart', 'Flatshoes' => 'bag', 'Fashion' => 'star'] as $name => $icon) {
+            Category::create(['name' => $name, 'icon' => $icon]);
+        }
     }
 }

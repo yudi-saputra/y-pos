@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Web\OnboardingController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
@@ -69,9 +70,16 @@ class LoginTest extends TestCase
                 'password' => 'wrongpass',
             ])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('login');
 
         $this->assertGuest();
+    }
+
+    public function test_failed_login_keeps_remember_choice(): void
+    {
+        $this->from('/login')
+            ->post('/login', ['email' => 'budi@example.com', 'password' => 'salah123', 'remember' => '1'])
+            ->assertSessionHasInput('remember', '1');
     }
 
     public function test_inactive_user_cannot_login(): void
@@ -85,7 +93,7 @@ class LoginTest extends TestCase
         $this->post('/login', [
             'email' => 'budi@example.com',
             'password' => 'secret1',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('login');
 
         $this->assertGuest();
     }
@@ -109,14 +117,19 @@ class LoginTest extends TestCase
             'password' => 'secret1',
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrors('login');
         $this->assertGuest();
-        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('email'));
+        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('login'));
     }
 
-    public function test_guest_is_redirected_to_login_from_protected_route(): void
+    public function test_guest_is_redirected_to_onboarding_then_login_from_protected_route(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        // Belum pernah lihat onboarding → onboarding dulu (cookie belum ada).
+        $this->get('/')->assertRedirect(route('onboarding.index'));
+
+        $this->withCookie(OnboardingController::COOKIE, '1')
+            ->get('/')
+            ->assertRedirect(route('login'));
     }
 
     public function test_authenticated_user_can_logout(): void

@@ -1,15 +1,13 @@
 @extends('layouts.auth')
 
-@section('title', 'Daftar Akun — Y-POS')
+@section('title', 'Daftar Akun')
 
 @section('content')
     <div class="flex flex-col items-center text-center">
-        <div class="grid h-16 w-16 place-items-center rounded-[var(--radius-md)] bg-[var(--color-primary-600)] text-lg font-bold tracking-tight text-white" aria-hidden="true">
-            YP
-        </div>
+        <img src="{{ asset('icons/logo.svg') }}" alt="" width="64" height="64" class="h-16 w-16">
         <h1 class="mt-4 text-2xl font-bold">Buat Akun Y-POS</h1>
         <p class="mt-1.5 text-sm text-[var(--color-text-muted)]">
-            Daftarkan bisnis Anda untuk menyimpan data di cloud dan tetap bisa digunakan secara offline.
+            Daftarkan bisnis Anda untuk mulai mencatat penjualan.
         </p>
     </div>
 
@@ -49,7 +47,7 @@
             <div class="flex h-12 items-center gap-2.5 rounded-[var(--radius-md)] border @error('password') border-[var(--color-danger)] @else border-[var(--color-border)] @enderror bg-[var(--color-surface)] px-3.5 focus-within:border-[var(--color-primary-500)] focus-within:ring-3 focus-within:ring-[var(--color-primary-100)]">
                 <svg class="h-5 w-5 shrink-0 text-[var(--color-text-faint)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
                 <input id="password" name="password" type="password" placeholder="Minimal 6 karakter" required autocomplete="new-password" minlength="6" class="h-full w-full bg-transparent text-sm outline-none placeholder:text-[var(--color-text-faint)]">
-                <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-[var(--color-text-muted)]" data-toggle-password="password" aria-label="Tampilkan password">
+                <button type="button" class="grid h-11 w-11 shrink-0 place-items-center text-[var(--color-text-muted)]" data-toggle-password="password" aria-label="Tampilkan password">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
             </div>
@@ -63,7 +61,7 @@
             <div class="flex h-12 items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 focus-within:border-[var(--color-primary-500)] focus-within:ring-3 focus-within:ring-[var(--color-primary-100)]">
                 <svg class="h-5 w-5 shrink-0 text-[var(--color-text-faint)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
                 <input id="password_confirmation" name="password_confirmation" type="password" placeholder="Ulangi password" required autocomplete="new-password" minlength="6" class="h-full w-full bg-transparent text-sm outline-none placeholder:text-[var(--color-text-faint)]">
-                <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-[var(--color-text-muted)]" data-toggle-password="password_confirmation" aria-label="Tampilkan konfirmasi password">
+                <button type="button" class="grid h-11 w-11 shrink-0 place-items-center text-[var(--color-text-muted)]" data-toggle-password="password_confirmation" aria-label="Tampilkan konfirmasi password">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
             </div>

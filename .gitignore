@@ -22,3 +22,13 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/test-results
+/playwright-report
+/playwright/.cache
+
+# Hanya lokal, jangan di-push
+/deploy/
+/docs/
+/CLAUDE.md
+/AGENTS.md
+/README.md

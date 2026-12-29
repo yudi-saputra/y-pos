@@ -23,8 +23,8 @@ class LoginController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.']);
+                ->withInput($request->only('email', 'remember'))
+                ->withErrors(['login' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.']);
         }
 
         $credentials = $request->only('email', 'password');
@@ -33,9 +33,11 @@ class LoginController extends Controller
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, 60);
 
+            // Pesan sengaja generik: jangan bocorkan apakah email terdaftar / akun nonaktif.
+            // Key 'login' = error tingkat form, bukan milik satu field.
             return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Email atau password salah.']);
+                ->withInput($request->only('email', 'remember'))
+                ->withErrors(['login' => 'Email atau password salah.']);
         }
 
         RateLimiter::clear($throttleKey);
