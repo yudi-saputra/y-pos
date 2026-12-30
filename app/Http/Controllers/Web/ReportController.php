@@ -155,7 +155,8 @@ class ReportController extends Controller
                 $trx->customer?->name ?? 'Pelanggan umum',
                 $trx->kasir?->name ?? '-',
                 (int) $trx->items_sum_qty,
-                self::PAYMENT_METHODS[$trx->payment_method] ?? $trx->payment_method,
+                (self::PAYMENT_METHODS[$trx->payment_method] ?? $trx->payment_method)
+                    .($trx->notes ? " ({$trx->notes})" : ''),
                 $trx->deleted_at ? 'Dihapus' : ($trx->edited_at ? 'Diedit' : '-'),
                 (float) $trx->total,
             ])

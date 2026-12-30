@@ -98,6 +98,41 @@
         animation: spinner-rotate 0.7s linear infinite;
     }
 
+    /* Layar muat penuh untuk PWA. Muncul setelah jeda singkat agar pindah halaman yang cepat tidak berkedip. */
+    .page-loader {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background-color: var(--color-surface);
+        animation: page-loader-in 0.15s ease-out 0.25s both;
+    }
+
+    @media (display-mode: standalone) {
+        .page-loader {
+            display: flex;
+        }
+    }
+
+    .page-loader-ring {
+        height: 2.5rem;
+        width: 2.5rem;
+        border: 3px solid transparent;
+        border-top-color: var(--color-primary-600);
+        border-right-color: var(--color-primary-600);
+        border-radius: 999px;
+        animation: spinner-rotate 0.8s linear infinite;
+    }
+
+    @keyframes page-loader-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
     /* Kartu produk layar Kasir: default grid 2 kolom, mode list lewat data-pos-view="list". */
     .pos-card {
         position: relative;
@@ -331,4 +366,20 @@
 }
 
 /* Logo struk dicetak hitam. Filter ini menjaga latar putih tetap putih. */
-.receipt-logo { filter: grayscale(1) brightness(0.6) contrast(10); }
+.receipt-logo {
+    display: block;
+    height: auto;
+    max-height: 8rem; /* logo tegak tidak boleh memanjangkan struk */
+    object-fit: contain;
+    filter: grayscale(1) brightness(0.6) contrast(10);
+}
+
+/* Tema maroon (Pengaturan → Warna Aplikasi). Merah peringatan sengaja tetap lebih terang. */
+html[data-theme="maroon"] {
+    --color-primary-50: #FDF2F4;
+    --color-primary-100: #FBE0E5;
+    --color-primary-200: #F4BCC6;
+    --color-primary-500: #A3173A;
+    --color-primary-600: #800020;
+    --color-primary-700: #66001A;
+}

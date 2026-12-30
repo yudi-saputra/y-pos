@@ -5,19 +5,18 @@
 @php $live = $live ?? false; @endphp
 <div class="mx-auto w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-4 font-mono text-[11px] leading-relaxed text-black shadow-[var(--shadow-card)] {{ $receipt->paper_size === '80mm' ? 'max-w-[302px]' : 'max-w-[219px]' }}" data-watermark="{{ $business?->name ?: 'Y-POS' }}" data-paper>
     @if ($live || $receipt->logo_path)
-        <img @if ($receipt->logo_path) src="{{ Storage::disk('public')->url($receipt->logo_path) }}" @endif alt="Logo" @class(['receipt-logo mx-auto mb-2 h-12 object-contain', 'hidden' => ! $receipt->logo_path]) data-paper-logo>
+        <img @if ($receipt->logo_path) src="{{ Storage::disk('public')->url($receipt->logo_path) }}" @endif alt="Logo" @class(['receipt-logo mx-auto mb-2', 'hidden' => ! $receipt->logo_path]) style="width: {{ $receipt->logo_size }}%" data-paper-logo>
     @endif
 
     <div class="text-center text-base font-bold leading-snug [overflow-wrap:anywhere]">{{ $business?->name ?: 'Y-POS' }}</div>
+    @if ($live || $receipt->header_text)
+        <p @class(['text-center [overflow-wrap:anywhere]', 'hidden' => ! $receipt->header_text]) data-paper-text="header_text">{{ $receipt->header_text }}</p>
+    @endif
     @if ($business?->address)
         <p class="whitespace-pre-line text-center">{{ $business->address }}</p>
     @endif
     @if ($business?->phone)
         <p class="text-center">Telp: {{ $business->phone }}</p>
-    @endif
-
-    @if ($live || $receipt->header_text)
-        <p @class(['mt-2 whitespace-pre-line [overflow-wrap:anywhere]', 'hidden' => ! $receipt->header_text]) data-paper-text="header_text">{{ $receipt->header_text }}</p>
     @endif
 
     <p class="mt-2 border-t border-dashed border-black pt-2">No: INV-DEMO-20261228-0001</p>

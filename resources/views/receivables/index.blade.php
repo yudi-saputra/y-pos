@@ -72,6 +72,12 @@
                             @if ($receivable->customer)
                                 <p class="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">{{ $receivable->customer->phone }}</p>
                             @endif
+                            @if ($receivable->due_date)
+                                <p @class(['mt-0.5 text-xs font-medium', 'text-[var(--color-danger)]' => $receivable->due_date->lt(today())])>Jatuh tempo {{ $receivable->due_date->format('d/m/Y') }}</p>
+                            @endif
+                            @if ($receivable->transaction?->notes)
+                                <p class="mt-0.5 break-words text-xs text-[var(--color-text-muted)]">{{ $receivable->transaction->notes }}</p>
+                            @endif
                         </div>
 
                         <div class="shrink-0 text-right">
@@ -81,7 +87,11 @@
                     </div>
 
                     <div class="mt-2 flex items-center justify-between border-t border-[var(--color-border)] pt-2.5">
-                        <span class="rounded-[var(--radius-pill)] bg-[var(--color-warning-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-warning)]">Belum Lunas</span>
+                        @if ($receivable->due_date?->lt(today()))
+                            <span class="rounded-[var(--radius-pill)] bg-[var(--color-danger-bg)] px-2 py-0.5 text-[11px] font-semibold text-[#991B1B]">Lewat tempo</span>
+                        @else
+                            <span class="rounded-[var(--radius-pill)] bg-[var(--color-warning-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-warning)]">Belum Lunas</span>
+                        @endif
 
                         <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary-600)] px-3.5 text-xs font-semibold text-white" data-receivable-pay-open data-receivable-pay-url="{{ route('receivables.payments.store', $receivable) }}" data-receivable-name="{{ $receivable->customer_name ?: 'Umum' }}" data-receivable-remaining="{{ (float) $receivable->remaining }}">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>

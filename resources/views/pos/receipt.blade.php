@@ -3,7 +3,7 @@
 @section('title', 'Struk ' . $invoice)
 
 @section('content')
-    <div class="flex flex-1 flex-col" data-receipt-screen data-invoice="{{ $invoice }}" data-numbering="{{ $receipt->sequential_numbering ? '1' : '0' }}" data-business-name="{{ $business?->name }}" data-business-address="{{ $business?->address }}" data-business-phone="{{ $business?->phone }}" data-header-text="{{ $receipt->header_text }}" data-footer-text="{{ $receipt->footer_text }}" data-watermark-text="{{ $receipt->watermark_text }}" data-show-payment="{{ $receipt->show_payment_method ? '1' : '0' }}">
+    <div class="flex flex-1 flex-col" data-receipt-screen data-invoice="{{ $invoice }}" data-numbering="{{ $receipt->sequential_numbering ? '1' : '0' }}" data-business-name="{{ $business?->name }}" data-business-address="{{ $business?->address }}" data-business-phone="{{ $business?->phone }}" data-header-text="{{ $receipt->header_text }}" data-footer-text="{{ $receipt->footer_text }}" data-watermark-text="{{ $receipt->watermark_text }}" data-logo-url="{{ $receipt->logo_path ? Storage::disk('public')->url($receipt->logo_path) : '' }}" data-logo-size="{{ $receipt->logo_size }}" data-show-notes="{{ $receipt->show_notes ? '1' : '0' }}" data-show-payment="{{ $receipt->show_payment_method ? '1' : '0' }}">
         {{-- Header dan tombol aksi adalah anak langsung layar struk, jadi ikut tersembunyi saat cetak. --}}
         <header class="mb-4 flex items-center gap-3">
             <a href="{{ route('checkout.index') }}" class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]" aria-label="Kembali">
@@ -19,10 +19,14 @@
         @if ($transaction)
             <div class="mx-auto w-full max-w-xs rounded-[var(--radius-md)] bg-white p-4 font-mono text-[11px] leading-relaxed text-black shadow-[var(--shadow-card)]" data-receipt-body data-watermark="{{ $business?->name ?: 'Y-POS' }}" data-paper-size="{{ $receipt->paper_size }}">
                 @if ($receipt->logo_path)
-                    <img src="{{ Storage::disk('public')->url($receipt->logo_path) }}" alt="Logo" class="receipt-logo mx-auto mb-2 h-12 object-contain">
+                    <img src="{{ Storage::disk('public')->url($receipt->logo_path) }}" alt="Logo" class="receipt-logo mx-auto mb-2" style="width: {{ $receipt->logo_size }}%">
                 @endif
 
                 <div class="text-center text-base font-bold leading-snug [overflow-wrap:anywhere]">{{ $business?->name ?: 'Y-POS' }}</div>
+
+                @if ($receipt->header_text)
+                    <p class="text-center [overflow-wrap:anywhere]">{{ $receipt->header_text }}</p>
+                @endif
 
                 @if ($business?->address)
                     <p class="text-center whitespace-pre-line">{{ $business->address }}</p>
@@ -30,10 +34,6 @@
 
                 @if ($business?->phone)
                     <p class="text-center">Telp: {{ $business->phone }}</p>
-                @endif
-
-                @if ($receipt->header_text)
-                    <p class="mt-2 whitespace-pre-line">{{ $receipt->header_text }}</p>
                 @endif
 
                 <p class="mt-2 border-t border-dashed border-black pt-2">No: {{ $transaction->invoice_no }}</p>
@@ -85,17 +85,21 @@
                     <p class="my-1 flex justify-between border-y border-dashed border-black py-1 text-sm font-bold"><span>TOTAL</span><span>{{ number_format((float) $transaction->total, 0, ',', '.') }}</span></p>
                     @if ($receipt->show_payment_method)
                         <p class="flex justify-between"><span>Bayar</span><span>{{ ucfirst($transaction->payment_method) }}</span></p>
-                        <p class="flex justify-between"><span>Diterima</span><span>{{ number_format((float) $transaction->paid_amount, 0, ',', '.') }}</span></p>
-                        <p class="flex justify-between"><span>Kembalian</span><span>{{ number_format((float) $transaction->change_amount, 0, ',', '.') }}</span></p>
+                        @if ($transaction->payment_method !== 'kasbon')
+                            <p class="flex justify-between"><span>Diterima</span><span>{{ number_format((float) $transaction->paid_amount, 0, ',', '.') }}</span></p>
+                            <p class="flex justify-between"><span>Kembalian</span><span>{{ number_format((float) $transaction->change_amount, 0, ',', '.') }}</span></p>
+                        @endif
+                    @endif
+                    @if ($transaction->payment_method === 'kasbon' && $transaction->receivable?->due_date)
+                        <p class="flex justify-between"><span>Jatuh Tempo</span><span>{{ $transaction->receivable->due_date->format('d/m/Y') }}</span></p>
+                    @endif
+                    @if ($receipt->show_notes && $transaction->notes)
+                        <p class="flex justify-between gap-2"><span>Ket.</span><span class="min-w-0 break-words text-right">{{ $transaction->notes }}</span></p>
                     @endif
                     @if ($receipt->show_tax)
                         <p class="flex justify-between"><span>Pajak</span><span>0</span></p>
                     @endif
                 </div>
-
-                @if ($receipt->show_notes && $transaction->notes)
-                    <p class="mt-2 border-t border-dashed border-black pt-2">{{ $transaction->notes }}</p>
-                @endif
 
                 @if ($receipt->footer_text)
                     <p class="mt-2 border-t border-dashed border-black pt-2 text-center whitespace-pre-line">{{ $receipt->footer_text }}</p>

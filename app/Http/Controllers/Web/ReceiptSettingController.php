@@ -37,11 +37,13 @@ class ReceiptSettingController extends Controller
             'show_logo' => ['boolean'],
             'show_watermark' => ['boolean'],
             'logo' => ['nullable', 'image', 'max:2048'],
+            'logo_size' => ['nullable', 'integer', 'between:20,80'],
         ], [
             'paper_size.required' => 'Ukuran kertas wajib dipilih.',
             'paper_size.in' => 'Ukuran kertas tidak dikenal.',
             'logo.image' => 'Logo harus berupa gambar.',
             'logo.max' => 'Ukuran logo maksimal 2 MB.',
+            'logo_size.between' => 'Ukuran logo harus antara 20% dan 80%.',
         ]);
 
         $receipt = ReceiptSetting::current();
@@ -51,6 +53,7 @@ class ReceiptSettingController extends Controller
             'footer_text' => $request->filled('footer_text') ? $request->string('footer_text')->toString() : null,
             'watermark_text' => $request->filled('watermark_text') ? $request->string('watermark_text')->toString() : null,
             'paper_size' => $data['paper_size'],
+            'logo_size' => $data['logo_size'] ?? $receipt->logo_size,
             'show_tax' => $request->boolean('show_tax'),
             'show_payment_method' => $request->boolean('show_payment_method'),
             'show_notes' => $request->boolean('show_notes'),

@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\Auth\ForgotPasswordController;
 use App\Http\Controllers\Web\Auth\LoginController;
 use App\Http\Controllers\Web\Auth\RegisterController;
 use App\Http\Controllers\Web\Auth\ResetPasswordController;
+use App\Http\Controllers\Web\AppearanceController;
 use App\Http\Controllers\Web\BusinessSettingController;
 use App\Http\Controllers\Web\CashController;
 use App\Http\Controllers\Web\CashierController;
@@ -68,6 +69,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/settings/receipt', [ReceiptSettingController::class, 'update'])->name('settings.receipt.update');
         Route::get('/settings/receipt/preview', [ReceiptSettingController::class, 'preview'])->name('settings.receipt.preview');
 
+        Route::get('/settings/appearance', [AppearanceController::class, 'edit'])->name('settings.appearance');
+        Route::put('/settings/appearance', [AppearanceController::class, 'update'])->name('settings.appearance.update');
         Route::get('/settings/qris', [QrisController::class, 'edit'])->name('settings.qris');
         Route::put('/settings/qris', [QrisController::class, 'update'])->name('settings.qris.update');
         Route::get('/settings/categories', [CategoryController::class, 'index'])->name('categories.index');

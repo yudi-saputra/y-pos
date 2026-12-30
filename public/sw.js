@@ -9,7 +9,7 @@
  * - API /api/v1/*: network-only (offline-first ditangani IndexedDB/outbox, bukan SW).
  */
 
-const VERSION = 'ypos-v7';
+const VERSION = 'ypos-v10';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 
@@ -125,7 +125,7 @@ self.addEventListener('fetch', (event) => {
                     return cached || new Response(
                         '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                         + '<title>Offline | Y-POS</title><body style="font-family:sans-serif;text-align:center;padding:48px 16px">'
-                        + '<p>Halaman ini belum tersedia saat offline.</p><p><a href="/">Ke Menu Kasir</a></p></body></html>',
+                        + '<p>Halaman ini butuh internet.</p><p><a href="javascript:history.back()">Kembali</a> &middot; <a href="/">Ke Menu Kasir</a></p></body></html>',
                         { status: 503, headers: { 'Content-Type': 'text/html; charset=UTF-8' } },
                     );
                 }
@@ -165,11 +165,18 @@ self.addEventListener('fetch', (event) => {
 });
 
 /** Simpan halaman yang dibutuhkan untuk berjualan offline (butuh sesi login). */
-async function warm(urls) {
+async function warm(urls, maxAge = 0) {
     const cache = await caches.open(SHELL_CACHE);
 
     await Promise.all(urls.map(async (url) => {
         try {
+            // Salinan yang masih baru tidak perlu diambil ulang di setiap pindah halaman.
+            const cached = maxAge ? await cache.match(url, { ignoreVary: true }) : null;
+
+            if (cached && Date.now() - Date.parse(cached.headers.get('date')) < maxAge) {
+                return;
+            }
+
             const response = await fetch(url, { credentials: 'same-origin' });
 
             // Redirect (mis. sesi habis → /login) jangan menimpa halaman yang benar.
@@ -189,6 +196,12 @@ self.addEventListener('message', (event) => {
     }
 
     if (event.data?.type === 'WARM') {
-        event.waitUntil(warm(['/', '/checkout', RECEIPT_SHELL]));
+        event.waitUntil(Promise.all([
+            warm(['/', '/checkout', RECEIPT_SHELL]),
+            // Halaman menu lain (Laporan/Riwayat, Pengaturan) agar tetap bisa dibuka offline.
+            warm(event.data.pages ?? [], 10 * 60 * 1000),
+            // Aset tambahan dari halaman (gambar QRIS); gagal saat offline tidak apa-apa.
+            caches.open(ASSET_CACHE).then((cache) => cache.addAll(event.data.assets ?? [])).catch(() => {}),
+        ]));
     }
 });

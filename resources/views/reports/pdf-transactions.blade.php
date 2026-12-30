@@ -10,14 +10,14 @@
         body { margin: 0; padding: 24px; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0F172A; font-size: 12px; }
         h1 { font-size: 18px; margin: 0 0 2px; }
         .muted { color: #64748B; margin: 0; }
-        .head { border-bottom: 2px solid #2563EB; padding-bottom: 10px; margin-bottom: 16px; }
+        .head { border-bottom: 2px solid {{ \App\Models\BusinessSetting::THEMES[\App\Models\BusinessSetting::themeKey()]['meta'] }}; padding-bottom: 10px; margin-bottom: 16px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #E2E8F0; font-size: 10px; }
         th { background: #F8FAFC; font-weight: 600; }
         .num { text-align: right; font-variant-numeric: tabular-nums; }
         .total td { font-weight: 700; font-size: 11px; }
         .print { margin-bottom: 16px; }
-        .print button { background: #2563EB; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .print button { background: {{ \App\Models\BusinessSetting::THEMES[\App\Models\BusinessSetting::themeKey()]['meta'] }}; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
         @media print { .print { display: none; } body { padding: 0; } }
     </style>
 </head>

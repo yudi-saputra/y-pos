@@ -156,7 +156,10 @@
 
                 <div>
                     <label for="cashier-password" class="mb-1.5 block text-[13px] font-medium" data-cashier-password-label>Password @if ($editing) <span class="font-normal text-[var(--color-text-muted)]">(Opsional)</span> @else <span class="text-[var(--color-danger)]">*</span> @endif</label>
-                    <input id="cashier-password" name="password" type="password" @required(! $editing) minlength="6" autocomplete="new-password" class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-3 focus:ring-[var(--color-primary-100)]">
+                    <div class="relative">
+                        <input id="cashier-password" name="password" type="password" @required(! $editing) minlength="6" autocomplete="new-password" class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-3.5 pr-12 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-3 focus:ring-[var(--color-primary-100)]">
+                        <button type="button" class="absolute right-0.5 top-0.5 grid h-11 w-11 place-items-center rounded-[var(--radius-md)] text-[var(--color-text-muted)]" data-toggle-password="cashier-password" aria-label="Tampilkan password"></button>
+                    </div>
                     @error('password')
                         <p class="mt-1 text-xs text-[var(--color-danger)]">{{ $message }}</p>
                     @enderror

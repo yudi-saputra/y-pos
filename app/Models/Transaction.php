@@ -57,6 +57,12 @@ class Transaction extends Model
         return $this->hasMany(TransactionItem::class);
     }
 
+    /** Piutang dari transaksi kasbon (menyimpan jatuh tempo). */
+    public function receivable(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Receivable::class);
+    }
+
     public function kasir(): BelongsTo
     {
         return $this->belongsTo(User::class, 'kasir_id');

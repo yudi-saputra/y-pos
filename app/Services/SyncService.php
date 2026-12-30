@@ -179,7 +179,7 @@ class SyncService
     private function pullTransactions(User $user, ?Carbon $sinceDate): array
     {
         return Transaction::query()
-            ->with(['items', 'customer:id,uuid,name'])
+            ->with(['items', 'customer:id,uuid,name', 'receivable:id,transaction_id,due_date'])
             ->when($sinceDate, fn ($q) => $q->where('updated_at', '>', $sinceDate))
             ->when($user->isKasir(), fn ($q) => $q->where('kasir_id', $user->id))
             ->get()
@@ -198,6 +198,7 @@ class SyncService
                 'change_amount' => (float) $t->change_amount,
                 'status' => $t->status,
                 'notes' => $t->notes,
+                'due_date' => $t->receivable?->due_date?->format('Y-m-d'),
                 'items' => $t->items->map(fn (TransactionItem $i) => [
                     'uuid' => $i->uuid, 'product_id' => $i->product_id,
                     'product_name' => $i->product_name, 'variant_label' => $i->variant_label,
@@ -389,9 +390,18 @@ class SyncService
                     'paid_amount' => 0,
                     'remaining' => $transaction->total,
                     'status' => Receivable::STATUS_BELUM_LUNAS,
+                    'due_date' => $this->date($payload['due_date'] ?? null),
                 ])->save();
             }
         });
+    }
+
+    /** Tanggal dari perangkat: hanya YYYY-MM-DD yang benar-benar ada di kalender. */
+    private function date(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+            ? $value
+            : null;
     }
 
     /** Label diskon hanya untuk tampilan struk: teks pendek atau kosong. */

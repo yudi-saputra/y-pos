@@ -67,10 +67,11 @@ async function renderLocalReceipt(screen, invoice, body) {
 
     body.classList.remove('hidden');
     body.innerHTML = `
+        ${screen.dataset.logoUrl ? `<img src="${escapeHtml(screen.dataset.logoUrl)}" alt="Logo" class="receipt-logo mx-auto mb-2" style="width: ${Number(screen.dataset.logoSize) || 40}%" onerror="this.remove()">` : ''}
         <div class="text-center text-base font-bold leading-snug [overflow-wrap:anywhere]">${escapeHtml(screen.dataset.businessName || 'Y-POS')}</div>
+        ${headerText ? `<p class="text-center [overflow-wrap:anywhere]">${escapeHtml(headerText)}</p>` : ''}
         <p class="text-center whitespace-pre-line">${escapeHtml(screen.dataset.businessAddress)}</p>
         ${screen.dataset.businessPhone ? `<p class="text-center">Telp: ${escapeHtml(screen.dataset.businessPhone)}</p>` : ''}
-        ${headerText ? `<p class="mt-2 whitespace-pre-line">${escapeHtml(headerText)}</p>` : ''}
         <p class="mt-2 border-t border-dashed border-black pt-2">No: ${escapeHtml(transaction.invoice_no)}</p>
         ${numberingOn ? `<p>No. Urut: ${escapeHtml(sequentialNo(transaction.invoice_no))}</p>` : ''}
         <p>Waktu: ${new Date(transaction.created_at).toLocaleString('id-ID')}</p>
@@ -92,8 +93,10 @@ async function renderLocalReceipt(screen, invoice, body) {
             ${checkoutCut > 0 ? line(escapeHtml(transaction.discount_label || 'Diskon'), '-' + formatRupiah(checkoutCut)) : ''}
             <p class="my-1 flex justify-between border-y border-dashed border-black py-1 text-sm font-bold"><span>TOTAL</span><span>${formatRupiah(transaction.total)}</span></p>
             ${showPayment === '0' ? '' : line('Bayar', escapeHtml(transaction.payment_method))
-                + line('Diterima', formatRupiah(transaction.paid_amount))
-                + line('Kembalian', formatRupiah(transaction.change_amount))}
+                + (transaction.payment_method === 'kasbon' ? '' : line('Diterima', formatRupiah(transaction.paid_amount))
+                    + line('Kembalian', formatRupiah(transaction.change_amount)))}
+            ${transaction.due_date ? line('Jatuh Tempo', transaction.due_date.split('-').reverse().join('/')) : ''}
+            ${screen.dataset.showNotes !== '0' && transaction.notes ? line('Ket.', escapeHtml(transaction.notes)) : ''}
         </div>
         ${footerText ? `<p class="mt-2 whitespace-pre-line border-t border-dashed border-black pt-2 text-center">${escapeHtml(footerText)}</p>` : ''}
         ${watermarkText ? `<p class="mt-3 text-center text-[11px] text-gray-500">${escapeHtml(watermarkText)}</p>` : ''}

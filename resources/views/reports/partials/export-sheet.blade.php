@@ -22,7 +22,7 @@
 
         <ul class="flex flex-col gap-2.5">
             <li>
-                <a href="{{ route('reports.export', ['format' => 'xlsx'] + $query) }}" class="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-success)] bg-[var(--color-success-bg,#ECFDF5)] p-3">
+                <a href="{{ route('reports.export', ['format' => 'xlsx'] + $query) }}" download class="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-success)] bg-[var(--color-success-bg,#ECFDF5)] p-3">
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-[var(--color-success)]">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
                     </span>
@@ -34,7 +34,7 @@
             </li>
 
             <li>
-                <a href="{{ route('reports.export', ['format' => 'csv'] + $query) }}" class="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary-200)] bg-[var(--color-primary-50)] p-3">
+                <a href="{{ route('reports.export', ['format' => 'csv'] + $query) }}" download class="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary-200)] bg-[var(--color-primary-50)] p-3">
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-[var(--color-primary-600)]">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
                     </span>

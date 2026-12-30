@@ -1,10 +1,11 @@
 {{-- App shell: header + slot + bottom nav (owner 4 tab, kasir 3 tab) --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php $theme = \App\Models\BusinessSetting::themeKey(); @endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="{{ \App\Models\BusinessSetting::THEMES[$theme]['meta'] }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" href="{{ asset('icons/favicon.svg') }}" type="image/svg+xml">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -13,14 +14,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Y-POS">
-    <title>{{ $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS - Point of Sales' }}</title>
+    <title>{{ $__env->hasSection('document_title') ? trim($__env->yieldContent('document_title')) : ($__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS - Point of Sales') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased" data-kasir-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-checkout-url="{{ route('checkout.index') }}" data-receipt-url-template="{{ route('receipt.show', '__INVOICE__') }}" data-storage-url="{{ rtrim(Storage::disk('public')->url(''), '/') }}">
+<body @if (auth()->user()?->isOwner()) style="--nav-raise: 1.25rem" @endif class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased" data-kasir-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-checkout-url="{{ route('checkout.index') }}" data-receipt-url-template="{{ route('receipt.show', '__INVOICE__') }}" data-storage-url="{{ rtrim(Storage::disk('public')->url(''), '/') }}">
     {{-- Progress bar tipis saat pindah halaman / submit --}}
     <div class="fixed inset-x-0 top-0 z-50 hidden h-0.5 overflow-hidden bg-[var(--color-primary-100)]" data-page-progress role="progressbar" aria-label="Memuat halaman">
         <div class="h-full w-1/3 animate-[page-progress_1s_ease-in-out_infinite] bg-[var(--color-primary-600)]"></div>
     </div>
+    @include('partials.page-loader')
 
     <div class="flex min-h-screen flex-col">
         {{-- Latar & garis header selebar layar; isinya tetap sekolom dengan konten. --}}
@@ -84,7 +86,7 @@
             <p class="hidden bg-[var(--color-warning-bg)] px-4 py-1.5 text-center text-xs font-medium text-[#92400E]" role="status" data-offline-bar>Offline. Transaksi tetap tersimpan di perangkat.</p>
         </header>
 
-        <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+6rem)]">
+        <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+6rem+var(--nav-raise,0px))]">
             <div class="mb-3 hidden rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-sm" role="alert" data-sync-alert>
                 <p data-sync-alert-text></p>
                 <a href="{{ route('login') }}" class="mt-1 hidden font-semibold text-[var(--color-primary-700)] underline" data-sync-alert-login>Masuk lagi</a>
@@ -102,12 +104,29 @@
                 $tabs = array_filter([
                     'kasir' => ['label' => 'Kasir', 'href' => route('pos.index'), 'icon' => 'store'],
                     'checkout' => ['label' => 'Checkout', 'href' => route('checkout.index'), 'icon' => 'bag'],
+                    // Bukan halaman: membuka lembar QRIS. Owner punya 5 menu, jadi pas di tengah dan menonjol.
+                    'qris' => ['label' => 'QRIS', 'href' => null, 'icon' => 'qr'],
                     'laporan' => ['label' => $isOwner ? 'Laporan' : 'Riwayat', 'href' => route('reports.transactions'), 'icon' => $isOwner ? 'chart' : 'receipt'],
                     'pengaturan' => $isOwner ? ['label' => 'Pengaturan', 'href' => route('settings.index'), 'icon' => 'gear'] : null,
                 ]);
                 $activeTab = trim($__env->yieldContent('activeTab', 'kasir'));
             @endphp
             @foreach ($tabs as $key => $tab)
+                @if ($key === 'qris')
+                    <button type="button" class="group relative flex flex-col items-center justify-center gap-1 text-xs font-medium text-[var(--color-text-muted)] focus-visible:outline-none" aria-haspopup="dialog" data-qris-open>
+                        <span class="grid h-7 w-14 place-items-center">
+                            <span @class([
+                                'grid place-items-center rounded-full bg-[var(--color-primary-600)] text-white group-active:scale-95 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-primary-600)]',
+                                'absolute -top-5 h-14 w-14 border-4 border-[var(--color-surface)] shadow-lg' => $isOwner,
+                                'h-8 w-8' => ! $isOwner,
+                            ])>
+                                <x-nav-icon :name="$tab['icon']" :class="$isOwner ? 'h-6 w-6' : 'h-5 w-5'" />
+                            </span>
+                        </span>
+                        <span>{{ $tab['label'] }}</span>
+                    </button>
+                    @continue
+                @endif
                 @php $active = $activeTab === $key; @endphp
                 <a href="{{ $tab['href'] }}" @class([
                     'flex flex-col items-center justify-center gap-1 text-xs active:bg-[var(--color-primary-50)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-primary-600)]',
@@ -129,6 +148,7 @@
         </div>
     </nav>
 
+    @include('partials.qris-sheet')
     @include('partials.confirm-modal')
 </body>
 </html>

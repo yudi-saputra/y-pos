@@ -56,6 +56,18 @@
                             </label>
                         @endif
                     </div>
+
+                    <div>
+                        <label for="logo_size" class="mb-1 flex justify-between text-[13px] font-medium">
+                            <span>Ukuran Logo</span>
+                            <output for="logo_size" class="font-semibold text-[var(--color-primary-700)]" data-logo-size-value>{{ old('logo_size', $receipt->logo_size) }}%</output>
+                        </label>
+                        <input id="logo_size" name="logo_size" type="range" min="20" max="80" step="5" value="{{ old('logo_size', $receipt->logo_size) }}" class="h-11 w-full accent-[var(--color-primary-600)]">
+                        <p class="text-xs text-[var(--color-text-muted)]">Persen dari lebar kertas. Standar struk: 40%.</p>
+                        @error('logo_size')
+                            <p class="mt-1 text-xs text-[var(--color-danger)]">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </section>
 
@@ -63,8 +75,9 @@
                 <h2 id="receipt-texts" class="{{ $cardTitle }}">Teks struk</h2>
                 <div class="flex flex-col gap-4 p-4">
                     <div>
-                        <label for="header_text" class="mb-1.5 block text-[13px] font-medium">Di bawah nama toko</label>
-                        <textarea id="header_text" name="header_text" rows="2" maxlength="500" placeholder="Contoh: Buka setiap hari 08.00 sampai 21.00" class="{{ $field }} py-2.5">{{ old('header_text', $receipt->header_text) }}</textarea>
+                        <label for="header_text" class="mb-1.5 block text-[13px] font-medium">Tagline Toko</label>
+                        <input id="header_text" name="header_text" type="text" maxlength="100" value="{{ old('header_text', $receipt->header_text) }}" placeholder="Contoh: Cantik Alami Setiap Hari" class="{{ $field }} h-12">
+                        <p class="mt-1 text-xs text-[var(--color-text-muted)]">Tampil tepat di bawah nama toko. Kosongkan jika tidak dipakai.</p>
                     </div>
                     <div>
                         <label for="footer_text" class="mb-1.5 block text-[13px] font-medium">Ucapan penutup</label>
@@ -99,7 +112,7 @@
             <p class="px-1 text-xs text-[var(--color-text-muted)]">Printer Bluetooth segera hadir.</p>
 
             {{-- Aksi selalu terjangkau, di atas navigasi bawah. --}}
-            <div class="sticky bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-10 -mx-4 flex gap-2.5 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 md:mx-0 md:px-0">
+            <div class="sticky bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-10 -mx-4 flex gap-2.5 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 pt-3 pb-[calc(0.75rem+var(--nav-raise,0px))] md:mx-0 md:px-0">
                 <button type="button" class="inline-flex h-12 flex-1 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold active:scale-[0.99] md:hidden" data-paper-modal-open>
                     Preview Struk
                 </button>

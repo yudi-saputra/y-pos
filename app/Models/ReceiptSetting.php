@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * Pengaturan struk — satu baris untuk satu toko (pola singleton).
  */
 #[Fillable([
-    'logo_path', 'header_text', 'footer_text', 'watermark_text',
+    'logo_path', 'logo_size', 'header_text', 'footer_text', 'watermark_text',
     'show_tax', 'show_payment_method', 'show_notes', 'sequential_numbering',
     'paper_size',
 ])]
@@ -24,6 +24,7 @@ class ReceiptSetting extends Model
             'show_payment_method' => 'boolean',
             'show_notes' => 'boolean',
             'sequential_numbering' => 'boolean',
+            'logo_size' => 'integer',
         ];
     }
 
@@ -32,6 +33,7 @@ class ReceiptSetting extends Model
     {
         return self::query()->firstOrCreate([], [
             'paper_size' => '58mm',
+            'logo_size' => 40,
             'show_payment_method' => true,
             'show_notes' => true,
             'sequential_numbering' => true,

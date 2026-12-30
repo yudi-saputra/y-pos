@@ -49,7 +49,7 @@
         </div>
 
         {{-- Bottom action bar: ringkasan (Subtotal/Total) + menu + Proses Pembayaran --}}
-        <div class="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem+1px)] z-30 hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pt-3 pb-3" data-checkout-bar>
+        <div class="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem+1px)] z-30 hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pt-3 pb-[calc(0.75rem+var(--nav-raise,0px))]" data-checkout-bar>
             <div class="mx-auto flex max-w-[46rem] flex-col gap-2.5">
                 {{-- Ringkasan --}}
                 <div class="flex flex-col gap-1.5" data-checkout-summary>
@@ -154,6 +154,23 @@
                                 </label>
                             @endforeach
                         </div>
+                    </div>
+
+                    {{-- Kasbon: kapan harus dibayar. Bawaan 7 hari supaya kasir tidak perlu banyak tap. --}}
+                    <div class="hidden" data-checkout-due-box>
+                        <label for="checkout-due" class="mb-1.5 block text-[13px] font-medium">Jatuh Tempo <span class="text-[var(--color-danger)]">*</span></label>
+                        <div class="mb-2 grid grid-cols-3 gap-2">
+                            @foreach ([7, 14, 30] as $days)
+                                <button type="button" class="min-h-11 rounded-[var(--radius-md)] bg-[var(--color-bg)] text-[13px] font-semibold ring-1 ring-[var(--color-border)] aria-pressed:bg-[var(--color-primary-50)] aria-pressed:text-[var(--color-primary-700)] aria-pressed:ring-[var(--color-primary-600)]" aria-pressed="false" data-checkout-due-days="{{ $days }}">{{ $days }} hari</button>
+                            @endforeach
+                        </div>
+                        <input id="checkout-due" type="date" class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-3 focus:ring-[var(--color-primary-100)]" data-checkout-due>
+                    </div>
+
+                    {{-- Metode "Lainnya" wajib diberi keterangan supaya bisa dicocokkan saat tutup buku. --}}
+                    <div class="hidden" data-checkout-note-box>
+                        <label for="checkout-note" class="mb-1.5 block text-[13px] font-medium"><span data-checkout-note-label>Keterangan Pembayaran</span> <span class="text-[var(--color-danger)]" data-checkout-note-required>*</span></label>
+                        <input id="checkout-note" type="text" maxlength="100" autocomplete="off" placeholder="Contoh: DANA, voucher, barter" class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-3 focus:ring-[var(--color-primary-100)]" data-checkout-note>
                     </div>
 
                     {{-- QRIS: gambar merchant muncul saat metode QRIS dipilih --}}

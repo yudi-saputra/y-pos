@@ -54,7 +54,7 @@
         @endforeach
         <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" name="q" value="{{ $search }}" enterkeyhint="search" aria-label="Cari transaksi" placeholder="Cari no. invoice atau pelanggan"
-            class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-11 pr-3 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-[3px] focus:ring-[rgba(37,99,235,.2)]">
+            class="h-12 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-11 pr-3 text-sm outline-none focus:border-[var(--color-primary-500)] focus:ring-[3px] focus:ring-[var(--color-primary-200)]">
     </form>
 
     <div class="mt-3">
@@ -135,6 +135,9 @@
                                 <span class="flex shrink-0 flex-col items-end gap-0.5">
                                     <span class="text-sm font-bold tabular-nums {{ $trx->deleted_at ? 'line-through' : '' }}">{{ $rp($trx->total) }}</span>
                                     <span class="text-xs text-[var(--color-text-muted)]">{{ $paymentMethods[$trx->payment_method] ?? ucfirst($trx->payment_method) }}</span>
+                                    @if ($trx->notes)
+                                        <span class="max-w-[9rem] truncate text-[11px] text-[var(--color-text-muted)]">{{ $trx->notes }}</span>
+                                    @endif
                                     @if ($trx->deleted_at)
                                         <span class="rounded-[var(--radius-pill)] bg-[var(--color-danger-bg)] px-2 py-0.5 text-[11px] font-semibold text-[#991B1B]">Dihapus</span>
                                     @else

@@ -1,4 +1,4 @@
-import { addToCart, cartTotals, checkoutTotals, clearCart, discountLabel, formatRupiah, getCart, getCheckout, itemDiscountValue, itemKey, itemSubtotal, parseMoney, quickCashAmounts, removeItem, saveCheckout, setItemDiscount, setItemNote, setQty } from './pos-cart';
+import { addToCart, cartTotals, checkoutTotals, clearCart, dateInDays, discountLabel, formatRupiah, getCart, getCheckout, itemDiscountValue, itemKey, itemSubtotal, parseMoney, quickCashAmounts, removeItem, saveCheckout, setItemDiscount, setItemNote, setQty } from './pos-cart';
 import { saveTransaction } from './pos-transaction';
 import { initQuickCustomer } from './pos-customer';
 import { deleteHeldCart, holdCart, listHeldCarts, resumeHeldCart } from './pos-hold';
@@ -854,6 +854,23 @@ function initCheckoutScreen(checkoutScreen) {
         });
     });
 
+    paymentSheet?.querySelector('[data-checkout-due]')?.addEventListener('change', async (event) => {
+        await saveCheckout({ due_date: event.target.value });
+    });
+
+    paymentSheet?.querySelectorAll('[data-checkout-due-days]').forEach((chip) => {
+        chip.addEventListener('click', async () => {
+            const due = dateInDays(Number(chip.dataset.checkoutDueDays));
+            paymentSheet.querySelector('[data-checkout-due]').value = due;
+            await saveCheckout({ due_date: due });
+        });
+    });
+
+    paymentSheet?.querySelector('[data-checkout-note]')?.addEventListener('input', async (event) => {
+        paymentSheet.querySelector('[data-checkout-error]')?.classList.add('hidden');
+        await saveCheckout({ payment_note: event.target.value });
+    });
+
     // Uang bayar → hitung kembalian real-time.
     paymentSheet?.querySelector('[data-checkout-paid]')?.addEventListener('input', async (event) => {
         const amount = parseMoney(event.target.value);
@@ -1058,6 +1075,33 @@ async function renderCheckout(checkoutScreen) {
     const cashBlock = paymentSheet.querySelector('[data-checkout-cash]');
     const paidInput = paymentSheet.querySelector('[data-checkout-paid]');
     const changeEl = paymentSheet.querySelector('[data-checkout-change]');
+
+    const isOther = checkout.payment_method === 'lainnya';
+    const isDebt = checkout.payment_method === 'kasbon';
+    paymentSheet.querySelector('[data-checkout-note-box]')?.classList.toggle('hidden', ! isOther && ! isDebt);
+    paymentSheet.querySelector('[data-checkout-note-required]')?.classList.toggle('hidden', ! isOther);
+    const noteLabel = paymentSheet.querySelector('[data-checkout-note-label]');
+    if (noteLabel) {
+        noteLabel.textContent = isDebt ? 'Keterangan (Opsional)' : 'Keterangan Pembayaran';
+        paymentSheet.querySelector('[data-checkout-note]').placeholder = isDebt ? 'Contoh: bayar setelah gajian' : 'Contoh: DANA, voucher, barter';
+    }
+
+    paymentSheet.querySelector('[data-checkout-due-box]')?.classList.toggle('hidden', ! isDebt);
+    const due = checkout.due_date || dateInDays(7);
+    const dueInput = paymentSheet.querySelector('[data-checkout-due]');
+    if (dueInput) {
+        dueInput.min = dateInDays(0);
+        if (document.activeElement !== dueInput) {
+            dueInput.value = due;
+        }
+    }
+    paymentSheet.querySelectorAll('[data-checkout-due-days]').forEach((chip) => {
+        chip.setAttribute('aria-pressed', String(dateInDays(Number(chip.dataset.checkoutDueDays)) === due));
+    });
+    const noteInput = paymentSheet.querySelector('[data-checkout-note]');
+    if (noteInput && document.activeElement !== noteInput) {
+        noteInput.value = checkout.payment_note ?? '';
+    }
 
     cashBlock?.classList.toggle('hidden', ! isCash);
     cashBlock?.classList.toggle('flex', isCash);

@@ -1,5 +1,5 @@
 import { db, deviceShortCode, enqueue, getDeviceId, syncNow } from './pos-offline';
-import { getCart, getCheckout, checkoutTotals, discountLabel, itemDiscountValue, itemSubtotal, resetCheckout } from './pos-cart';
+import { dateInDays, getCart, getCheckout, checkoutTotals, discountLabel, itemDiscountValue, itemSubtotal, resetCheckout } from './pos-cart';
 
 const COUNTER_KEY = 'invoice_counter';
 
@@ -59,6 +59,17 @@ export async function saveTransaction({ kasirId, customerUuid = null }) {
         throw new Error('Pilih pelanggan dulu untuk transaksi kasbon.');
     }
 
+    const paymentNote = isKasbon || checkout.payment_method === 'lainnya' ? String(checkout.payment_note ?? '').trim() : '';
+    const dueDate = isKasbon ? checkout.due_date || dateInDays(7) : null;
+
+    if (dueDate && dueDate < dateInDays(0)) {
+        throw new Error('Jatuh tempo tidak boleh sebelum hari ini.');
+    }
+
+    if (checkout.payment_method === 'lainnya' && ! paymentNote) {
+        throw new Error('Isi keterangan pembayaran dulu.');
+    }
+
     const deviceId = await getDeviceId();
     const uuid = crypto.randomUUID?.() ?? `tx-${Date.now()}`;
     const invoiceNo = await nextInvoiceNo();
@@ -80,7 +91,8 @@ export async function saveTransaction({ kasirId, customerUuid = null }) {
         paid_amount: paid,
         change_amount: Math.max(0, paid - total),
         status: isKasbon ? 'kasbon' : 'lunas',
-        notes: null,
+        notes: paymentNote || null,
+        due_date: dueDate,
         created_at: createdAt,
         items: items.map((item) => ({
             uuid: crypto.randomUUID?.() ?? `ti-${Date.now()}-${Math.random().toString(16).slice(2)}`,

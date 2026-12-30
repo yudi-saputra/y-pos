@@ -4,6 +4,7 @@ import { confirmDialog, initPosCart } from './pos-cart-ui';
 import { initPosProducts } from './pos-products';
 import { initReceiptScreen } from './pos-receipt';
 import { initReceiptWatermarks } from './receipt-image';
+import { initQrisSheet } from './qris-sheet';
 
 // Tunggu pembersihan data pengguna lama (perangkat bersama) sebelum membaca IndexedDB.
 deviceReady.then(async () => {
@@ -21,6 +22,7 @@ deviceReady.then(async () => {
     initPosProducts();
     initReceiptScreen();
 initReceiptWatermarks();
+    initQrisSheet();
 });
 
 // Logout: kirim dulu yang tertunda, lalu bersihkan data pengguna dari perangkat.
@@ -80,7 +82,13 @@ if ('serviceWorker' in navigator) {
         // Halaman app shell (sudah login) → siapkan Kasir, Checkout, dan struk untuk offline.
         if (document.body.dataset.kasirId) {
             Promise.all([navigator.serviceWorker.ready, deviceReady])
-                .then(([registration]) => registration.active?.postMessage({ type: 'WARM' }));
+                .then(([registration]) => registration.active?.postMessage({
+                    type: 'WARM',
+                    // Menu yang tampil di navbar mengikuti peran, jadi kasir tidak menyimpan halaman owner.
+                    pages: [...document.querySelectorAll('nav[aria-label="Navigasi utama"] a')].map((link) => new URL(link.href).pathname),
+                    // Gambar QRIS ikut disimpan agar tombol QRIS tetap jalan tanpa internet.
+                    assets: [document.querySelector('[data-qris-image]')?.getAttribute('src')].filter(Boolean),
+                }));
         }
     });
 }
@@ -163,9 +171,21 @@ if (accountToggle && accountPanel) {
 const pageProgress = document.querySelector('[data-page-progress]');
 
 if (pageProgress) {
-    const showProgress = () => pageProgress.classList.remove('hidden');
+    const pageLoader = document.querySelector('[data-page-loader]');
+    let loaderTimeout = null;
+    const hideProgress = () => {
+        window.clearTimeout(loaderTimeout);
+        pageProgress.classList.add('hidden');
+        pageLoader?.classList.add('hidden');
+    };
+    const showProgress = () => {
+        pageProgress.classList.remove('hidden');
+        pageLoader?.classList.remove('hidden');
+        // Kalau halaman ternyata tidak berpindah, layar muat tidak boleh mengunci aplikasi.
+        loaderTimeout = window.setTimeout(hideProgress, 10000);
+    };
 
-    window.addEventListener('pageshow', () => pageProgress.classList.add('hidden'));
+    window.addEventListener('pageshow', hideProgress);
 
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]');
@@ -173,7 +193,7 @@ if (pageProgress) {
         // Ctrl/Cmd/Shift+klik membuka tab lain: halaman ini tidak berpindah, jadi tanpa progress bar.
         const opensElsewhere = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 
-        if (! link || opensElsewhere || link.target === '_blank' || link.hasAttribute('download') || link.getAttribute('href')?.startsWith('#')) {
+        if (! link || event.defaultPrevented || opensElsewhere || link.target === '_blank' || link.hasAttribute('download') || link.getAttribute('href')?.startsWith('#')) {
             return;
         }
 
@@ -197,7 +217,9 @@ if (pageProgress) {
             return;
         }
 
-        showProgress();
+        if (! event.defaultPrevented) {
+            showProgress();
+        }
 
         // Nonaktifkan tombol submit agar tidak terkirim ganda
         form.querySelectorAll('button[type="submit"]').forEach((button) => {
@@ -925,6 +947,10 @@ if (cashierModal) {
 
         // Password opsional saat edit: kosong = tidak diubah.
         password.value = '';
+        // Buka form lagi selalu dalam keadaan tersembunyi.
+        if (password.type === 'text') {
+            cashierModal.querySelector('[data-toggle-password]')?.click();
+        }
         password.required = ! isEdit;
         password.placeholder = isEdit ? 'Kosongkan jika tidak diubah' : '';
 
@@ -1399,7 +1425,11 @@ if (receiptForm) {
         const file = receiptForm.elements.logo.files?.[0];
         const source = file ? URL.createObjectURL(file) : (receiptForm.elements.remove_logo?.checked ? null : savedLogo);
 
+        const logoSize = receiptForm.elements.logo_size.value;
+        receiptForm.querySelector('[data-logo-size-value]').textContent = `${logoSize}%`;
+
         papers.forEach((paper) => {
+            paper.querySelector('[data-paper-logo]').style.width = `${logoSize}%`;
             paper.querySelectorAll('[data-paper-text]').forEach((line) => {
                 const value = receiptForm.elements[line.dataset.paperText].value.trim();
 

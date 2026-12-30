@@ -44,7 +44,7 @@ class ReceivableController extends Controller
         [$from, $to] = $this->periodRange($period, $request);
 
         $receivables = Receivable::query()
-            ->with(['transaction:id,invoice_no,created_at', 'customer:id,name,phone', 'payments'])
+            ->with(['transaction:id,invoice_no,created_at,notes', 'customer:id,name,phone', 'payments'])
             ->where('status', Receivable::STATUS_BELUM_LUNAS)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
@@ -58,7 +58,10 @@ class ReceivableController extends Controller
                     ->whereDate('created_at', '<=', $to->format('Y-m-d'));
             })
             ->orderByDesc('created_at')
-            ->get();
+            ->get()
+            // Yang lewat tempo di atas, paling lama menunggak lebih dulu; sisanya tetap terbaru dulu.
+            ->sortBy(fn (Receivable $r) => $r->due_date?->lt(today()) ? $r->due_date->timestamp : PHP_INT_MAX)
+            ->values();
 
         return view('receivables.index', [
             'receivables' => $receivables,

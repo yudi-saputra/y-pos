@@ -1,10 +1,11 @@
 {{-- Layout halaman auth: mobile-first, tanpa bottom nav --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php $theme = \App\Models\BusinessSetting::themeKey(); @endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="{{ \App\Models\BusinessSetting::THEMES[$theme]['meta'] }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" href="{{ asset('icons/favicon.svg') }}" type="image/svg+xml">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -21,6 +22,7 @@
     <div class="fixed inset-x-0 top-0 z-50 hidden h-0.5 overflow-hidden bg-[var(--color-primary-100)]" data-page-progress role="progressbar" aria-label="Memuat halaman">
         <div class="h-full w-1/3 animate-[page-progress_1s_ease-in-out_infinite] bg-[var(--color-primary-600)]"></div>
     </div>
+    @include('partials.page-loader')
 
     <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-4 py-6">
         @hasSection('back')

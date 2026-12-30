@@ -32,6 +32,16 @@ async function saveCart(items) {
     return items;
 }
 
+/** Tanggal lokal (YYYY-MM-DD) sekian hari dari hari ini. */
+export function dateInDays(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+        .map((part) => String(part).padStart(2, '0'))
+        .join('-');
+}
+
 /** State checkout: diskon terpilih + metode bayar + uang bayar (PRD §D). */
 const EMPTY_CHECKOUT = {
     discount_uuid: null,
@@ -40,6 +50,8 @@ const EMPTY_CHECKOUT = {
     discount_value: 0,
     payment_method: 'tunai',
     paid_amount: 0,
+    payment_note: '',      // keterangan untuk metode "Lainnya" dan kasbon
+    due_date: '',          // jatuh tempo kasbon (YYYY-MM-DD); kosong = 7 hari
 };
 
 export async function getCheckout() {

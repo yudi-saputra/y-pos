@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('document_title', 'Kasir | Y-POS')
+
 @section('content')
     {{-- Layar Kasir (PRD §D): search, chip kategori, grid produk 2 kolom. --}}
     <div data-pos-screen>
@@ -101,7 +103,7 @@
         <div class="h-16" aria-hidden="true"></div>
 
         {{-- Floating cart bar (muncul bila keranjang tidak kosong) --}}
-        <a href="{{ route('checkout.index') }}" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4rem+12px)] z-30 mx-auto hidden max-w-3xl items-center gap-3 rounded-[var(--radius-lg)] bg-[var(--color-primary-600)] px-4 py-3 text-white shadow-lg active:scale-[0.99]" data-pos-cart-bar>
+        <a href="{{ route('checkout.index') }}" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4rem+12px+var(--nav-raise,0px))] z-30 mx-auto hidden max-w-3xl items-center gap-3 rounded-[var(--radius-lg)] bg-[var(--color-primary-600)] px-4 py-3 text-white shadow-lg active:scale-[0.99]" data-pos-cart-bar>
             <span class="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/20">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.6 11.2A2 2 0 0 0 9.6 17h8.2a2 2 0 0 0 2-1.6L21 8H6"/></svg>
                 <span class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-[var(--radius-pill)] bg-[var(--color-danger)] px-1 text-[11px] font-bold leading-5" data-pos-cart-count>0</span>
