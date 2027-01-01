@@ -88,6 +88,7 @@ Route::middleware(['auth', 'active', 'device'])->group(function () {
 
         Route::get('/settings/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/settings/products', [ProductController::class, 'store'])->name('products.store');
+        Route::delete('/settings/products', [ProductController::class, 'destroyMany'])->name('products.destroy-many');
         Route::get('/settings/products/export', [ProductExcelController::class, 'export'])->name('products.export');
         Route::get('/settings/products/template', [ProductExcelController::class, 'template'])->name('products.template');
         Route::post('/settings/products/import', [ProductExcelController::class, 'import'])->name('products.import');

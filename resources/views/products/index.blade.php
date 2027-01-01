@@ -101,23 +101,43 @@
     @else
         @php $isFiltered = $search !== '' || $categoryFilter > 0 || $stockFilter !== ''; @endphp
 
-        @if ($isFiltered)
-            <div class="mt-3 flex items-center justify-end">
+        <div class="mt-1 flex min-h-11 items-center justify-between">
+            <button type="button" class="min-h-11 text-sm font-semibold text-[var(--color-primary-600)]" aria-pressed="false" data-select-toggle>Pilih</button>
+            @if ($isFiltered)
                 <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary-600)]">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
                     Hapus filter
                 </a>
-            </div>
-        @endif
+            @endif
+        </div>
 
-        <ul @class(['flex flex-col gap-2.5', 'mt-2' => $isFiltered, 'mt-3' => ! $isFiltered])>
+        {{-- Bar aksi mode pilih; menempel di bawah header. --}}
+        <div class="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-10 -mx-4 mb-2 hidden flex-col gap-2 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2" data-select-bar>
+            <div class="flex items-center gap-2">
+                <button type="button" class="h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm font-semibold" data-select-all>Pilih Semua</button>
+                <form method="POST" action="{{ route('products.destroy-many') }}" class="min-w-0 flex-1" data-select-form data-confirm="" data-confirm-title="Hapus Produk Terpilih?" data-confirm-button="Hapus">
+                    @csrf
+                    @method('DELETE')
+                    <div data-select-inputs></div>
+                    <button type="submit" class="h-11 w-full rounded-[var(--radius-md)] bg-[var(--color-danger)] text-sm font-semibold text-white disabled:opacity-50" disabled data-select-submit>Hapus (0)</button>
+                </form>
+            </div>
+            <form method="POST" action="{{ route('products.destroy-many') }}" data-confirm="Semua {{ $stats['total'] }} produk akan dihapus, termasuk yang tidak tampil karena filter. Tindakan ini tidak bisa dibatalkan." data-confirm-title="Hapus Semua Produk?" data-confirm-button="Hapus Semua">
+                @csrf
+                @method('DELETE')
+                <input type="hidden" name="all" value="1">
+                <button type="submit" class="min-h-11 w-full text-sm font-semibold text-[var(--color-danger)]">Hapus Semua Produk ({{ $stats['total'] }})</button>
+            </form>
+        </div>
+
+        <ul class="group flex flex-col gap-2.5" data-select-list>
             @foreach ($products as $product)
                 @php $status = $product->stockStatus(); @endphp
                 <li>
                     {{-- Seluruh kartu membuka form edit; Hapus ada di dalam form. --}}
                     <button type="button"
                         @class([
-                            'flex w-full items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] p-3 text-left shadow-[var(--shadow-card)] transition hover:border-[var(--color-primary-200)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary-500)] active:scale-[0.99]',
+                            'group/card flex w-full items-start gap-3 aria-pressed:border-[var(--color-primary-600)] aria-pressed:ring-2 aria-pressed:ring-[var(--color-primary-200)] rounded-[var(--radius-lg)] border border-[var(--color-border)] p-3 text-left shadow-[var(--shadow-card)] transition hover:border-[var(--color-primary-200)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary-500)] active:scale-[0.99]',
                             'bg-[var(--color-surface)]' => $product->is_active,
                             'bg-[var(--color-bg)]' => ! $product->is_active,
                         ])
@@ -141,6 +161,9 @@
                             data-product-history-url="{{ route('products.stock.index', $product) }}"
                             data-product-action="{{ route('products.update', $product) }}"
                             data-product-variants="{{ json_encode($product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name, 'is_required' => $variant->is_required, 'allow_multiple' => $variant->allow_multiple, 'price_mode' => $variant->price_mode, 'options' => $variant->options->map(fn ($option) => ['label' => $option->label, 'price' => (float) $option->price, 'cost_price' => $option->cost_price !== null ? (float) $option->cost_price : '', 'stock' => $option->stock, 'expired_at' => $option->expired_at?->format('Y-m-d') ?? ''])->values()->all()])->values()->all()) }}">
+                        <span class="hidden h-6 w-6 shrink-0 place-items-center self-center rounded-full border border-[var(--color-border)] text-transparent group-data-[selecting]:grid group-aria-pressed/card:border-[var(--color-primary-600)] group-aria-pressed/card:bg-[var(--color-primary-600)] group-aria-pressed/card:text-white" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+                        </span>
                         <span class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-primary-50)] text-sm font-semibold text-[var(--color-primary-600)]">
                             @if ($product->image_path)
                                 <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="" class="h-full w-full object-cover" loading="lazy">

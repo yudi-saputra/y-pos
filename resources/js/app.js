@@ -1309,6 +1309,68 @@ document.addEventListener('submit', async (event) => {
     }
 }, true);
 
+// Kelola Produk: mode pilih untuk menghapus beberapa produk sekaligus.
+const selectList = document.querySelector('[data-select-list]');
+
+if (selectList) {
+    const toggle = document.querySelector('[data-select-toggle]');
+    const bar = document.querySelector('[data-select-bar]');
+    const form = bar.querySelector('[data-select-form]');
+    const inputs = bar.querySelector('[data-select-inputs]');
+    const submit = bar.querySelector('[data-select-submit]');
+    const all = bar.querySelector('[data-select-all]');
+    const cards = [...selectList.querySelectorAll('[data-product-id]')];
+    const selecting = () => selectList.hasAttribute('data-selecting');
+
+    const render = () => {
+        const chosen = cards.filter((card) => card.getAttribute('aria-pressed') === 'true');
+
+        inputs.replaceChildren(...chosen.map((card) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'ids[]';
+            input.value = card.dataset.productId;
+
+            return input;
+        }));
+        submit.textContent = `Hapus (${chosen.length})`;
+        submit.disabled = chosen.length === 0;
+        all.textContent = chosen.length === cards.length ? 'Batal Pilih' : 'Pilih Semua';
+        form.dataset.confirm = `${chosen.length} produk akan dihapus dari daftar produk. Tindakan ini tidak bisa dibatalkan.`;
+    };
+
+    const setMode = (on) => {
+        selectList.toggleAttribute('data-selecting', on);
+        bar.classList.toggle('hidden', ! on);
+        bar.classList.toggle('flex', on);
+        toggle.textContent = on ? 'Selesai' : 'Pilih';
+        toggle.setAttribute('aria-pressed', String(on));
+        cards.forEach((card) => (on ? card.setAttribute('aria-pressed', 'false') : card.removeAttribute('aria-pressed')));
+        render();
+    };
+
+    toggle.addEventListener('click', () => setMode(! selecting()));
+
+    all.addEventListener('click', () => {
+        const value = String(cards.some((card) => card.getAttribute('aria-pressed') !== 'true'));
+        cards.forEach((card) => card.setAttribute('aria-pressed', value));
+        render();
+    });
+
+    // Capture: saat mode pilih, ketukan kartu tidak boleh membuka form edit.
+    selectList.addEventListener('click', (event) => {
+        const card = event.target.closest('[data-product-id]');
+
+        if (! selecting() || ! card) {
+            return;
+        }
+
+        event.stopPropagation();
+        card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
+        render();
+    }, true);
+}
+
 // Form pencarian auto-submit: mengetik memicu submit GET setelah jeda singkat (debounce),
 // jadi hasil langsung terfilter tanpa harus menekan Enter.
 document.querySelectorAll('form[data-auto-submit]').forEach((form) => {

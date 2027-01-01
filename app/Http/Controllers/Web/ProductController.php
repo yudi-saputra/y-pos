@@ -125,6 +125,22 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('status', 'Produk berhasil dihapus.');
     }
 
+    /** Hapus produk terpilih, atau semuanya. Soft delete: riwayat transaksi tetap utuh. */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'all' => ['sometimes', 'boolean'],
+            'ids' => ['required_without:all', 'array'],
+            'ids.*' => ['integer'],
+        ], ['ids.required_without' => 'Pilih minimal satu produk.']);
+
+        $count = Product::query()
+            ->unless($request->boolean('all'), fn ($query) => $query->whereKey($data['ids'] ?? []))
+            ->delete();
+
+        return redirect()->route('products.index')->with('status', $count.' produk dihapus.');
+    }
+
     /**
      * @return array<string, mixed>
      */
