@@ -17,17 +17,15 @@
 
     {{-- Pencarian: ketik langsung difilter otomatis (debounce), Enter tetap submit. --}}
     <div class="mb-3 flex gap-2">
-        <form method="GET" action="{{ route('products.index') }}" class="min-w-0 flex-1" role="search" data-auto-submit>
+        <form method="GET" action="{{ route('products.index') }}" class="min-w-0 flex-1" role="search" data-product-search>
             <div class="flex h-12 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-1.5 pr-1.5 focus-within:border-[var(--color-primary-500)] focus-within:ring-3 focus-within:ring-[var(--color-primary-100)]">
                 <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-faint)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary-600)]" aria-label="Cari produk">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </button>
                 <input name="q" type="search" value="{{ $search }}" placeholder="Cari produk..." aria-label="Cari produk" autocomplete="off" class="h-full w-full bg-transparent text-sm outline-none placeholder:text-[var(--color-text-faint)] [&::-webkit-search-cancel-button]:hidden">
-                @if ($search !== '')
-                    <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg)]" aria-label="Hapus kata kunci" data-search-clear>
+                    <button type="button" @class(['grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg)]', 'hidden' => $search === '']) aria-label="Hapus kata kunci" data-search-clear>
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
                     </button>
-                @endif
             </div>
             @if ($categoryFilter > 0)
                 <input type="hidden" name="category" value="{{ $categoryFilter }}">
@@ -42,7 +40,7 @@
     </div>
 
     {{-- Ringkasan stok sekaligus filter. --}}
-    <nav class="mb-3 grid grid-cols-3 gap-2" aria-label="Filter stok">
+    <nav class="mb-3 grid grid-cols-3 gap-2" aria-label="Filter stok" data-keep-search>
         @foreach ([
             ['', $stats['total'], 'Total Produk', 'text-[var(--color-text)]'],
             ['low', $stats['low'], 'Stok Rendah', 'text-[var(--color-warning)]'],
@@ -62,7 +60,7 @@
     </nav>
 
     {{-- Chip filter kategori --}}
-    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-keep-search>
         <a href="{{ route('products.index', array_filter(['q' => $search, 'stock' => $stockFilter])) }}"
            aria-current="{{ $categoryFilter === 0 ? 'page' : 'false' }}"
            @class([
@@ -129,6 +127,8 @@
                 <button type="submit" class="min-h-11 w-full text-sm font-semibold text-[var(--color-danger)]">Hapus Semua Produk ({{ $stats['total'] }})</button>
             </form>
         </div>
+
+        <p class="hidden py-10 text-center text-sm text-[var(--color-text-muted)]" role="status" data-search-empty>Produk tidak ditemukan.</p>
 
         <ul class="group flex flex-col gap-2.5" data-select-list>
             @foreach ($products as $product)

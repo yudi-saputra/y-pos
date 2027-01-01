@@ -9,7 +9,7 @@
  * - API /api/v1/*: network-only (offline-first ditangani IndexedDB/outbox, bukan SW).
  */
 
-const VERSION = 'ypos-v10';
+const VERSION = 'ypos-v11';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 

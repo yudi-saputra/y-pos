@@ -14,7 +14,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Y-POS">
-    <title>{{ $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS - Point of Sales' }}</title>
+    <meta name="description" content="Y-POS adalah Aplikasi Kasir untuk penjualan dan manage produk atau stok dengan mudah.">
+    <title>{{ $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS (Point of Sales)' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased" @if (session('wipe_device')) data-wipe-device="1" @endif>

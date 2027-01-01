@@ -353,7 +353,7 @@ class CheckoutScreenTest extends TestCase
             ->assertSee('Tahan')
             ->assertSee('Simpan keranjang sebagai draft/open bill')
             ->assertSee('Cetak Pesanan')
-            ->assertSee('Download Struk')
+            ->assertSee('Download Pesanan')
             ->assertSee('data-checkout-menu', false);
     }
 

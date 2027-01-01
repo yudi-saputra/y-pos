@@ -42,6 +42,19 @@ function drawWatermark(ctx, width, height, name) {
     ctx.restore();
 }
 
+/** Gambar latar watermark untuk kertas selebar width x height (data URL). */
+export function watermarkUrl(width, height, name) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    drawWatermark(ctx, width, height, name);
+
+    return canvas.toDataURL();
+}
+
 /**
  * Pasang watermark sebagai latar semua kertas struk ([data-watermark="Nama Toko"]).
  * Digambar ulang tiap ukuran kertas berubah (isi dimuat, ganti 58/80mm).
@@ -54,19 +67,34 @@ export function initReceiptWatermarks() {
             return;
         }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width * 2;
-        canvas.height = height * 2;
-
-        const ctx = canvas.getContext('2d');
-        ctx.scale(2, 2);
-        drawWatermark(ctx, width, height, target.dataset.watermark);
-
-        target.style.backgroundImage = `url(${canvas.toDataURL()})`;
+        target.style.backgroundImage = `url(${watermarkUrl(width, height, target.dataset.watermark)})`;
         target.style.backgroundSize = 'cover';
     }));
 
     document.querySelectorAll('[data-watermark]').forEach((paper) => observer.observe(paper));
+}
+
+/** Sama dengan filter `.receipt-logo` di layar: abu-abu, lalu dipertegas jadi hitam/putih. */
+function blackAndWhite(image, width, height) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, width);
+    canvas.height = Math.max(1, height);
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const { data } = pixels;
+
+    for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        // brightness(0.6) lalu contrast(10), sama seperti CSS.
+        data[i] = data[i + 1] = data[i + 2] = Math.min(255, Math.max(0, (gray * 0.6 - 127.5) * 10 + 127.5));
+    }
+
+    ctx.putImageData(pixels, 0, 0);
+
+    return canvas;
 }
 
 /**
@@ -132,7 +160,13 @@ export async function receiptToBlob(element, scale = 3) {
         const width = logo.copy.naturalWidth * fit;
         const height = logo.copy.naturalHeight * fit;
 
-        ctx.drawImage(logo.copy, box.left - origin.left + (box.width - width) / 2, box.top - origin.top + (box.height - height) / 2, width, height);
+        // Logo diolah di canvas terpisah (ctx.filter tidak ada di Safari), lalu ditempel
+        // dengan multiply supaya latar putihnya tidak menutup watermark.
+        const mono = blackAndWhite(logo.copy, Math.round(width * scale), Math.round(height * scale));
+
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(mono, box.left - origin.left + (box.width - width) / 2, box.top - origin.top + (box.height - height) / 2, width, height);
+        ctx.globalCompositeOperation = 'source-over';
     }
 
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);

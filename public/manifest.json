@@ -1,7 +1,7 @@
 {
-    "name": "Y-POS - Point of Sales",
+    "name": "Y-POS (Point of Sales)",
     "short_name": "Y-POS",
-    "description": "Aplikasi kasir POS offline-first untuk UMKM: produk, stok, transaksi, piutang, dan laporan.",
+    "description": "Y-POS adalah Aplikasi Kasir untuk penjualan dan manage produk atau stok dengan mudah.",
     "id": "/",
     "start_url": "/",
     "scope": "/",

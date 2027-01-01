@@ -356,6 +356,27 @@
     }
 }
 
+/* Cetak Pesanan (Checkout): hanya struk keranjang yang tercetak, bukan halamannya. */
+@media print {
+    body.printing-order > :not([data-print-order]) {
+        display: none !important;
+    }
+
+    body.printing-order {
+        min-height: 0 !important;
+    }
+
+    body.printing-order > [data-print-order] {
+        display: block !important;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    [data-print-order][data-paper-size="58mm"] { width: 58mm; }
+    [data-print-order][data-paper-size="80mm"] { width: 80mm; }
+}
+
 /* Lebar struk mengikuti ukuran kertas di Pengaturan Struk. */
 [data-receipt-body][data-paper-size="58mm"] { max-width: 219px; }
 [data-receipt-body][data-paper-size="80mm"] { max-width: 302px; }
@@ -365,13 +386,17 @@
     [data-receipt-body][data-paper-size="80mm"] { width: 80mm !important; }
 }
 
-/* Logo struk dicetak hitam. Filter ini menjaga latar putih tetap putih. */
+/*
+ * Logo struk dicetak hitam. Filter menjaga latar putih tetap putih, lalu multiply
+ * membuatnya tembus: tanpa itu file logo tampil sebagai kotak putih di atas watermark.
+ */
 .receipt-logo {
     display: block;
     height: auto;
     max-height: 8rem; /* logo tegak tidak boleh memanjangkan struk */
     object-fit: contain;
     filter: grayscale(1) brightness(0.6) contrast(10);
+    mix-blend-mode: multiply;
 }
 
 /* Tema maroon (Pengaturan → Warna Aplikasi). Merah peringatan sengaja tetap lebih terang. */

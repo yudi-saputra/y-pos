@@ -6,6 +6,8 @@ import { initReceiptScreen } from './pos-receipt';
 import { initReceiptWatermarks } from './receipt-image';
 import { initQrisSheet } from './qris-sheet';
 import { initDevicePing } from './device-ping';
+import { initQuickMenu } from './quick-menu';
+import { initScrollTop } from './scroll-top';
 
 // Tunggu pembersihan data pengguna lama (perangkat bersama) sebelum membaca IndexedDB.
 deviceReady.then(async () => {
@@ -1321,6 +1323,7 @@ if (selectList) {
     const all = bar.querySelector('[data-select-all]');
     const cards = [...selectList.querySelectorAll('[data-product-id]')];
     const selecting = () => selectList.hasAttribute('data-selecting');
+    const visible = () => cards.filter((card) => ! card.closest('li').hidden);
 
     const render = () => {
         const chosen = cards.filter((card) => card.getAttribute('aria-pressed') === 'true');
@@ -1335,7 +1338,7 @@ if (selectList) {
         }));
         submit.textContent = `Hapus (${chosen.length})`;
         submit.disabled = chosen.length === 0;
-        all.textContent = chosen.length === cards.length ? 'Batal Pilih' : 'Pilih Semua';
+        all.textContent = chosen.length > 0 && chosen.length === visible().length ? 'Batal Pilih' : 'Pilih Semua';
         form.dataset.confirm = `${chosen.length} produk akan dihapus dari daftar produk. Tindakan ini tidak bisa dibatalkan.`;
     };
 
@@ -1352,8 +1355,18 @@ if (selectList) {
     toggle.addEventListener('click', () => setMode(! selecting()));
 
     all.addEventListener('click', () => {
-        const value = String(cards.some((card) => card.getAttribute('aria-pressed') !== 'true'));
-        cards.forEach((card) => card.setAttribute('aria-pressed', value));
+        const value = String(visible().some((card) => card.getAttribute('aria-pressed') !== 'true'));
+        visible().forEach((card) => card.setAttribute('aria-pressed', value));
+        render();
+    });
+
+    // Produk yang tersembunyi karena pencarian tidak boleh ikut terhapus.
+    document.addEventListener('products:filtered', () => {
+        if (! selecting()) {
+            return;
+        }
+
+        cards.filter((card) => card.closest('li').hidden).forEach((card) => card.setAttribute('aria-pressed', 'false'));
         render();
     });
 
@@ -1371,41 +1384,70 @@ if (selectList) {
     }, true);
 }
 
-// Form pencarian auto-submit: mengetik memicu submit GET setelah jeda singkat (debounce),
-// jadi hasil langsung terfilter tanpa harus menekan Enter.
-document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
-    const input = form.querySelector('input[type="search"], input[name="q"]');
-    let timer = null;
+// Pencarian produk: disaring langsung di halaman, tanpa memuat ulang. Kata kunci disimpan
+// di hash (#q=) supaya bertahan saat pindah chip kategori atau setelah reload.
+const productSearch = document.querySelector('[data-product-search]');
 
-    // Setelah halaman ter-reload karena pencarian sebelumnya, kembalikan fokus ke kolom
-    // cari (kursor di akhir) agar pengguna bisa lanjut mengetik tanpa klik ulang.
-    // Dilewati bila ada modal/errors yang sedang terbuka.
-    if (input && input.value !== '' && ! document.querySelector('[data-product-modal]:not(.hidden)')) {
-        input.focus();
-        input.setSelectionRange?.(input.value.length, input.value.length);
-    }
+if (productSearch) {
+    const input = productSearch.querySelector('input[name="q"]');
+    const clear = productSearch.querySelector('[data-search-clear]');
+    const empty = document.querySelector('[data-search-empty]');
+    const cards = [...document.querySelectorAll('[data-product-id]')];
+    const fromServer = input.defaultValue;
 
-    input?.addEventListener('input', () => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-            if (form.requestSubmit) {
-                form.requestSubmit();
-            } else {
-                form.submit();
-            }
-        }, 400);
+    const apply = () => {
+        const term = input.value.trim().toLowerCase();
+        let shown = 0;
+
+        cards.forEach((card) => {
+            const match = card.dataset.productName.toLowerCase().includes(term);
+
+            card.closest('li').hidden = ! match;
+            shown += match ? 1 : 0;
+        });
+
+        clear.classList.toggle('hidden', input.value === '');
+        empty?.classList.toggle('hidden', cards.length === 0 || shown > 0);
+        history.replaceState(null, '', `${location.pathname}${location.search}${term ? `#q=${encodeURIComponent(input.value.trim())}` : ''}`);
+        document.dispatchEvent(new CustomEvent('products:filtered'));
+    };
+
+    // Daftar dari URL lama `?q=` hanya sebagian: mengosongkan pencarian harus memuat semuanya.
+    const reset = () => {
+        const url = new URL(location.href);
+        url.searchParams.delete('q');
+        url.hash = '';
+        location.href = url.href;
+    };
+
+    input.addEventListener('input', () => (fromServer && input.value === '' ? reset() : apply()));
+    productSearch.addEventListener('submit', (event) => {
+        event.preventDefault();
+        input.blur();
     });
+    clear.addEventListener('click', () => {
+        if (fromServer) {
+            reset();
 
-    form.querySelector('[data-search-clear]')?.addEventListener('click', () => {
-        window.clearTimeout(timer);
+            return;
+        }
+
         input.value = '';
-
-        // Langsung ke URL bersih (tanpa `?q=`) sambil mempertahankan filter kategori.
-        const category = form.querySelector('input[name="category"]')?.value;
-        const base = form.getAttribute('action') || window.location.pathname;
-        window.location.href = category ? `${base}?category=${encodeURIComponent(category)}` : base;
+        apply();
+        input.focus();
     });
-});
+
+    document.querySelectorAll('[data-keep-search] a').forEach((link) => {
+        link.addEventListener('click', () => {
+            link.hash = location.hash;
+        });
+    });
+
+    if (location.hash.startsWith('#q=')) {
+        input.value = decodeURIComponent(location.hash.slice(3));
+        apply();
+    }
+}
 
 // Demo skeleton -> konten setelah "data siap" (diganti fetch IndexedDB di Fase 3)
 const loadingSkeleton = document.querySelector('[data-loading-skeleton]');
@@ -1537,4 +1579,18 @@ if (receiptForm) {
     renderPaper();
 
     wireModal(document.querySelector('[data-paper-modal]'), '[data-paper-modal-open]', '[data-paper-modal-close]');
+}
+
+initQuickMenu();
+initScrollTop();
+
+// Pintasan "Tambah Produk" dari layar Kasir: langsung buka form produk baru.
+if (window.location.hash === '#tambah') {
+    history.replaceState(null, '', window.location.pathname);
+    document.querySelector('[data-product-modal-open="create"]')?.click();
+}
+
+// Aplikasi terpasang: bilah judul jendela selalu nama aplikasi, bukan nama tiap halaman.
+if (window.matchMedia('(display-mode: standalone)').matches) {
+    document.title = 'Y-POS (Point of Sales)';
 }

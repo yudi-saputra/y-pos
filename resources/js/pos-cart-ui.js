@@ -1,6 +1,7 @@
 import { addToCart, cartTotals, checkoutTotals, clearCart, dateInDays, discountLabel, formatRupiah, getCart, getCheckout, itemDiscountValue, itemKey, itemSubtotal, parseMoney, quickCashAmounts, removeItem, saveCheckout, setItemDiscount, setItemNote, setQty } from './pos-cart';
 import { saveTransaction } from './pos-transaction';
 import { initQuickCustomer } from './pos-customer';
+import { downloadOrder, printOrder } from './print-order';
 import { deleteHeldCart, holdCart, listHeldCarts, resumeHeldCart } from './pos-hold';
 
 /**
@@ -648,14 +649,14 @@ function initCheckoutScreen(checkoutScreen) {
         }
     });
 
-    // Menu lain: Cetak Pesanan (print daftar keranjang); Tahan buka sheet hold.
+    // Menu lain: Cetak Pesanan (struk isi keranjang); Tahan buka sheet hold.
     menuSheet?.querySelectorAll('[data-checkout-menu-item]').forEach((item) => {
         item.addEventListener('click', async () => {
             const action = item.dataset.checkoutMenuItem;
 
             if (action === 'print') {
                 closeSheet(menuSheet);
-                window.print();
+                await printOrder(checkoutScreen);
 
                 return;
             }
@@ -667,10 +668,9 @@ function initCheckoutScreen(checkoutScreen) {
                 return;
             }
 
-            const notice = menuSheet.querySelector('[data-checkout-menu-notice]');
-            if (notice) {
-                notice.textContent = 'Download struk tersedia setelah transaksi disimpan.';
-                notice.classList.remove('hidden');
+            if (action === 'download') {
+                closeSheet(menuSheet);
+                await downloadOrder(checkoutScreen);
             }
         });
     });

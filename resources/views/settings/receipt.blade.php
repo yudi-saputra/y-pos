@@ -112,7 +112,7 @@
             <p class="px-1 text-xs text-[var(--color-text-muted)]">Printer Bluetooth segera hadir.</p>
 
             {{-- Aksi selalu terjangkau, di atas navigasi bawah. --}}
-            <div class="sticky bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-10 -mx-4 flex gap-2.5 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 pt-3 pb-[calc(0.75rem+var(--nav-raise,0px))] md:mx-0 md:px-0">
+            <div data-bottom-bar class="sticky bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-10 -mx-4 flex gap-2.5 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 pt-3 pb-[calc(0.75rem+var(--nav-raise,0px))] md:mx-0 md:px-0">
                 <button type="button" class="inline-flex h-12 flex-1 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold active:scale-[0.99] md:hidden" data-paper-modal-open>
                     Preview Struk
                 </button>

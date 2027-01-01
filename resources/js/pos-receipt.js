@@ -1,6 +1,7 @@
 import { db } from './pos-offline';
 import { formatRupiah } from './pos-cart';
 import { receiptToBlob } from './receipt-image';
+import { printPaper } from './print-order';
 
 /**
  * Struk digital (PRD §D):
@@ -29,7 +30,16 @@ export function initReceiptScreen() {
     }
 
     screen.querySelector('[data-receipt-share]')?.addEventListener('click', () => shareReceipt(screen, invoice));
-    screen.querySelector('[data-receipt-print]')?.addEventListener('click', () => window.print());
+    screen.querySelector('[data-receipt-print]')?.addEventListener('click', () => {
+        // Salinan kertasnya saja (watermark ikut lewat atribut style).
+        const paper = body.cloneNode(true);
+        paper.removeAttribute('data-receipt-body');
+        paper.removeAttribute('data-watermark');
+        paper.dataset.printWatermark = body.dataset.watermark ?? '';
+        paper.classList.remove('mx-auto', 'max-w-xs', 'shadow-[var(--shadow-card)]', 'rounded-[var(--radius-md)]');
+        paper.dataset.printOrder = '';
+        printPaper(paper, body.dataset.paperSize, `Struk - ${screen.dataset.businessName || 'Y-POS'} - ${invoice}`);
+    });
 }
 
 async function renderLocalReceipt(screen, invoice, body) {

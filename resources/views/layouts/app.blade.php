@@ -14,7 +14,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Y-POS">
-    <title>{{ $__env->hasSection('document_title') ? trim($__env->yieldContent('document_title')) : ($__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS - Point of Sales') }}</title>
+    <meta name="description" content="Y-POS adalah Aplikasi Kasir untuk penjualan dan manage produk atau stok dengan mudah.">
+    <title>{{ $__env->hasSection('document_title') ? trim($__env->yieldContent('document_title')) : ($__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Y-POS' : 'Y-POS (Point of Sales)') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body @if (auth()->user()?->isOwner()) style="--nav-raise: 1.25rem" @endif class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased" data-kasir-id="{{ auth()->id() }}" data-user-role="{{ auth()->user()?->role }}" data-checkout-url="{{ route('checkout.index') }}" data-receipt-url-template="{{ route('receipt.show', '__INVOICE__') }}" data-storage-url="{{ rtrim(Storage::disk('public')->url(''), '/') }}">
@@ -43,8 +44,8 @@
                 <div class="flex shrink-0 items-center gap-2">
                     @yield('header_actions')
 
-                    {{-- Halaman tertentu (mis. Checkout) memilih header ringkas: tanpa menu profil. --}}
-                    @unless (trim($__env->yieldContent('hide_header_extras')) === '1')
+                    {{-- Halaman dengan tombol Kembali memakai header ringkas: tanpa menu profil. --}}
+                    @unless ($__env->hasSection('back') || trim($__env->yieldContent('hide_header_extras')) === '1')
                         @auth
                             @php
                                 $user = auth()->user();
@@ -96,7 +97,7 @@
         </main>
     </div>
 
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)]" aria-label="Navigasi utama">
+    <nav data-bottom-bar class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)]" aria-label="Navigasi utama">
         <div class="mx-auto grid h-16 max-w-3xl auto-cols-fr grid-flow-col">
             @php
                 // Kasir hanya punya POS dan riwayatnya sendiri (PRD RBAC): tab yang tidak boleh dibuka tidak dirender.
@@ -147,6 +148,10 @@
             @endforeach
         </div>
     </nav>
+
+    <button type="button" class="fixed right-4 z-20 hidden h-11 w-11 place-items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary-600)] shadow-lg active:scale-95" aria-label="Ke atas" title="Ke atas" data-scroll-top>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+    </button>
 
     @include('partials.qris-sheet')
     @include('partials.confirm-modal')

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tampilan')
+@section('title', 'Warna Aplikasi')
 @section('activeTab', 'pengaturan')
 @section('back', route('settings.index'))
 

@@ -120,7 +120,7 @@
             <div class="mx-auto hidden w-full max-w-xs rounded-[var(--radius-md)] bg-white p-4 font-mono text-[11px] leading-relaxed text-black shadow-[var(--shadow-card)]" data-receipt-body data-watermark="{{ $business?->name ?: 'Y-POS' }}" data-paper-size="{{ $receipt->paper_size }}"></div>
         @endif
 
-        <div class="sticky bottom-0 -mx-4 -mb-6 mt-auto flex flex-col gap-2.5 bg-[var(--color-bg)] px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4">
+        <div data-bottom-bar class="sticky bottom-0 -mx-4 -mb-6 mt-auto flex flex-col gap-2.5 bg-[var(--color-bg)] px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4">
             <p class="hidden text-center text-xs font-medium text-[var(--color-text-muted)]" role="status" data-receipt-share-note></p>
             <div class="grid grid-cols-2 gap-2.5">
                 <button type="button" class="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-success)] text-sm font-semibold text-white active:scale-[0.99]" aria-label="Bagikan WhatsApp" data-receipt-share>
