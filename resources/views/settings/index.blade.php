@@ -151,6 +151,20 @@
                 </div>
             </section>
 
+            <section aria-labelledby="app-device">
+                <h2 id="app-device" class="{{ $heading }}">Keamanan</h2>
+                <a href="{{ route('devices.index') }}" class="{{ $card }} flex items-center gap-3 px-3.5 py-3.5 hover:bg-[var(--color-bg)] active:bg-[var(--color-bg)]">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-primary-50)] text-[var(--color-primary-600)]">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-semibold">Perangkat dan Lokasi</span>
+                        <span class="mt-0.5 block text-xs text-[var(--color-text-muted)]">Siapa membuka aplikasi, di mana, pakai apa</span>
+                    </span>
+                    <svg class="h-5 w-5 shrink-0 text-[var(--color-text-faint)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </a>
+            </section>
+
             <section aria-labelledby="app-about">
                 <h2 id="app-about" class="{{ $heading }}">Tentang</h2>
                 <dl class="{{ $card }} flex min-h-14 items-center justify-between gap-3 px-3.5 text-sm">

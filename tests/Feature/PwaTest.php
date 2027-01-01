@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BusinessSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -33,6 +34,25 @@ class PwaTest extends TestCase
         $sizes = array_column($manifest['icons'], 'sizes');
         $this->assertContains('192x192', $sizes);
         $this->assertContains('512x512', $sizes);
+    }
+
+    public function test_maroon_theme_uses_maroon_logo_favicon_and_manifest(): void
+    {
+        BusinessSetting::create(['name' => 'Toko', 'theme' => 'maroon']);
+        User::factory()->owner()->create();
+
+        $this->get('/login')
+            ->assertSee('icons/maroon/logo.svg', false)
+            ->assertSee('icons/maroon/favicon.ico', false)
+            ->assertSee('icons/maroon/apple-touch-icon.png', false)
+            ->assertSee('manifest-maroon.json', false);
+
+        $manifest = json_decode((string) file_get_contents(public_path('manifest-maroon.json')), true);
+        $this->assertSame('#800020', $manifest['theme_color']);
+
+        foreach ($manifest['icons'] as $icon) {
+            $this->assertFileExists(public_path(ltrim($icon['src'], '/')));
+        }
     }
 
     public function test_service_worker_file_exists_and_precaches_shell(): void

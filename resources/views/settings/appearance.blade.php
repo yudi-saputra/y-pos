@@ -25,7 +25,7 @@
             <p class="text-xs text-[var(--color-danger)]">{{ $message }}</p>
         @enderror
 
-        <p class="px-1 text-xs text-[var(--color-text-muted)]">Berlaku untuk semua akun di toko ini. Ikon aplikasi di HP dan struk tidak berubah.</p>
+        <p class="px-1 text-xs text-[var(--color-text-muted)]">Berlaku untuk semua akun di toko ini. Logo dan ikon ikut berubah. Aplikasi yang sudah terpasang di HP perlu dipasang ulang.</p>
 
         <button type="submit" class="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-600)] text-sm font-semibold text-white active:scale-[0.99]" data-loading-text="Menyimpan...">Simpan</button>
     </form>

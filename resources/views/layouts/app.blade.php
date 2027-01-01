@@ -6,10 +6,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ \App\Models\BusinessSetting::THEMES[$theme]['meta'] }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
-    <link rel="icon" href="{{ asset('icons/favicon.svg') }}" type="image/svg+xml">
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ \App\Models\BusinessSetting::iconUrl('favicon.ico', $theme) }}" sizes="48x48">
+    <link rel="icon" href="{{ \App\Models\BusinessSetting::iconUrl('favicon.svg', $theme) }}" type="image/svg+xml">
+    <link rel="manifest" href="{{ \App\Models\BusinessSetting::manifestUrl($theme) }}">
+    <link rel="apple-touch-icon" href="{{ \App\Models\BusinessSetting::iconUrl('apple-touch-icon.png', $theme) }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">

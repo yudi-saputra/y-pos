@@ -22,6 +22,25 @@ class BusinessSetting extends Model
         return array_key_exists($theme ?? '', self::THEMES) ? $theme : 'blue';
     }
 
+    /** Logo, favicon, dan ikon aplikasi sesuai tema. Biru memakai berkas bawaan. */
+    public static function iconUrl(string $file, ?string $theme = null): string
+    {
+        $theme ??= self::themeKey();
+
+        if ($theme === 'blue') {
+            return asset($file === 'favicon.ico' ? $file : "icons/{$file}");
+        }
+
+        return asset("icons/{$theme}/{$file}");
+    }
+
+    public static function manifestUrl(?string $theme = null): string
+    {
+        $theme ??= self::themeKey();
+
+        return asset($theme === 'blue' ? 'manifest.json' : "manifest-{$theme}.json");
+    }
+
     /**
      * @var array<string, string>
      */

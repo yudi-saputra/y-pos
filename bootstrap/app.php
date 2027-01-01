@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\OnboardingController;
 use App\Http\Middleware\EnsureActive;
+use App\Http\Middleware\EnsureDeviceAllowed;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'active' => EnsureActive::class,
+            'device' => EnsureDeviceAllowed::class,
             'role' => EnsureRole::class,
         ]);
 

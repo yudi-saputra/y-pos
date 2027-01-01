@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="flex flex-col items-center text-center">
-        <img src="{{ asset('icons/logo.svg') }}" alt="" width="64" height="64" class="h-16 w-16">
+        <img src="{{ \App\Models\BusinessSetting::iconUrl('logo.svg') }}" alt="" width="64" height="64" class="h-16 w-16">
         <h1 class="mt-4 text-2xl font-bold">Buat Akun Y-POS</h1>
         <p class="mt-1.5 text-sm text-[var(--color-text-muted)]">
             Daftarkan bisnis Anda untuk mulai mencatat penjualan.

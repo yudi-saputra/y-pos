@@ -16,25 +16,30 @@
     <x-settings.status />
 
     {{-- Pencarian: ketik langsung difilter otomatis (debounce), Enter tetap submit. --}}
-    <form method="GET" action="{{ route('products.index') }}" class="mb-3" role="search" data-auto-submit>
-        <div class="flex h-12 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-1.5 pr-1.5 focus-within:border-[var(--color-primary-500)] focus-within:ring-3 focus-within:ring-[var(--color-primary-100)]">
-            <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-faint)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary-600)]" aria-label="Cari produk">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            </button>
-            <input name="q" type="search" value="{{ $search }}" placeholder="Cari produk..." aria-label="Cari produk" autocomplete="off" class="h-full w-full bg-transparent text-sm outline-none placeholder:text-[var(--color-text-faint)] [&::-webkit-search-cancel-button]:hidden">
-            @if ($search !== '')
-                <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg)]" aria-label="Hapus kata kunci" data-search-clear>
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+    <div class="mb-3 flex gap-2">
+        <form method="GET" action="{{ route('products.index') }}" class="min-w-0 flex-1" role="search" data-auto-submit>
+            <div class="flex h-12 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-1.5 pr-1.5 focus-within:border-[var(--color-primary-500)] focus-within:ring-3 focus-within:ring-[var(--color-primary-100)]">
+                <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-faint)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary-600)]" aria-label="Cari produk">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </button>
+                <input name="q" type="search" value="{{ $search }}" placeholder="Cari produk..." aria-label="Cari produk" autocomplete="off" class="h-full w-full bg-transparent text-sm outline-none placeholder:text-[var(--color-text-faint)] [&::-webkit-search-cancel-button]:hidden">
+                @if ($search !== '')
+                    <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg)]" aria-label="Hapus kata kunci" data-search-clear>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+                    </button>
+                @endif
+            </div>
+            @if ($categoryFilter > 0)
+                <input type="hidden" name="category" value="{{ $categoryFilter }}">
             @endif
-        </div>
-        @if ($categoryFilter > 0)
-            <input type="hidden" name="category" value="{{ $categoryFilter }}">
-        @endif
-        @if ($stockFilter !== '')
-            <input type="hidden" name="stock" value="{{ $stockFilter }}">
-        @endif
-    </form>
+            @if ($stockFilter !== '')
+                <input type="hidden" name="stock" value="{{ $stockFilter }}">
+            @endif
+        </form>
+        <button type="button" class="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-primary-600)] text-white transition hover:bg-[var(--color-primary-700)] active:scale-[0.99]" aria-label="Import dan export" data-excel-modal-open>
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+        </button>
+    </div>
 
     {{-- Ringkasan stok sekaligus filter. --}}
     <nav class="mb-3 grid grid-cols-3 gap-2" aria-label="Filter stok">
@@ -180,7 +185,9 @@
     @endif
 
     {{-- Bottom sheet: Tambah / Edit Produk --}}
-    <div class="fixed inset-0 z-50 {{ $errors->any() ? '' : 'hidden' }}" data-product-modal>
+    @include('products.partials.excel-panel')
+
+    <div class="fixed inset-0 z-50 {{ $errors->any() && ! $errors->has('file') ? '' : 'hidden' }}" data-product-modal>
         <div class="absolute inset-0 bg-[rgba(15,23,42,0.4)]" data-product-modal-close></div>
 
         <div class="absolute inset-x-0 bottom-0 mx-auto max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] px-4" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
@@ -195,6 +202,16 @@
                 @csrf
                 <input type="hidden" name="_method" value="{{ $editing ? 'PUT' : 'POST' }}" data-product-modal-method>
                 <input type="hidden" name="product_id" value="{{ $editing?->id }}">
+
+                {{-- Ringkasan di atas: error pada opsi varian letaknya jauh di bawah dan mudah terlewat. --}}
+                @if ($errors->any())
+                    <div class="rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-sm text-[var(--color-danger)]" role="alert" data-product-form-errors>
+                        <p class="font-semibold">Produk belum tersimpan.</p>
+                        @foreach (array_unique($errors->all()) as $message)
+                            <p>{{ $message }}</p>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div>
                     <label for="product-name" class="mb-1.5 block text-[13px] font-medium">Nama Produk <span class="text-[var(--color-danger)]">*</span></label>

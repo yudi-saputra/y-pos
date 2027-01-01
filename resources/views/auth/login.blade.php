@@ -5,7 +5,7 @@
 @section('content')
     <div class="my-auto sm:rounded-[var(--radius-lg)] sm:border sm:border-[var(--color-border)] sm:bg-[var(--color-surface)] sm:p-8 sm:shadow-[var(--shadow-card)]">
     <div class="flex flex-col items-center text-center">
-        <img src="{{ asset('icons/logo.svg') }}" alt="" width="56" height="56" class="h-14 w-14">
+        <img src="{{ \App\Models\BusinessSetting::iconUrl('logo.svg') }}" alt="" width="56" height="56" class="h-14 w-14">
         <h1 class="mt-3 text-2xl font-bold">Selamat Datang</h1>
         <p class="mt-1 text-sm text-[var(--color-text-muted)]">
             Masuk ke akun Y-POS Anda.

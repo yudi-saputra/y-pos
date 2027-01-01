@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Models\DeviceSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +43,12 @@ class LoginController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+
+        // Masuk dengan password membuka lagi perangkat yang pernah dikeluarkan.
+        DeviceSession::query()
+            ->where('user_id', $request->user()->id)
+            ->where('device_id', DeviceSession::currentId($request))
+            ->update(['revoked_at' => null]);
 
         return redirect()->intended(route('pos.index'));
     }

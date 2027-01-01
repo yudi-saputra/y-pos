@@ -11,10 +11,12 @@ use App\Http\Controllers\Web\CashierController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\CustomerController;
+use App\Http\Controllers\Web\DeviceController;
 use App\Http\Controllers\Web\DiscountController;
 use App\Http\Controllers\Web\OnboardingController;
 use App\Http\Controllers\Web\PosController;
 use App\Http\Controllers\Web\ProductController;
+use App\Http\Controllers\Web\ProductExcelController;
 use App\Http\Controllers\Web\ProductVariantController;
 use App\Http\Controllers\Web\QrisController;
 use App\Http\Controllers\Web\ReceiptController;
@@ -47,7 +49,9 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'device'])->group(function () {
+    Route::post('/device/ping', [DeviceController::class, 'ping'])->middleware('throttle:30,1')->name('device.ping');
+
     Route::get('/', [PosController::class, 'index'])->name('pos.index');
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::get('/receipts/{invoice}', [ReceiptController::class, 'show'])->name('receipt.show');
@@ -69,6 +73,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/settings/receipt', [ReceiptSettingController::class, 'update'])->name('settings.receipt.update');
         Route::get('/settings/receipt/preview', [ReceiptSettingController::class, 'preview'])->name('settings.receipt.preview');
 
+        Route::get('/settings/devices', [DeviceController::class, 'index'])->name('devices.index');
+        Route::post('/settings/devices/revoke-others', [DeviceController::class, 'logoutOthers'])->name('devices.logout-others');
+        Route::post('/settings/devices/{device}/revoke', [DeviceController::class, 'logout'])->name('devices.logout');
         Route::get('/settings/appearance', [AppearanceController::class, 'edit'])->name('settings.appearance');
         Route::put('/settings/appearance', [AppearanceController::class, 'update'])->name('settings.appearance.update');
         Route::get('/settings/qris', [QrisController::class, 'edit'])->name('settings.qris');
@@ -81,6 +88,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         Route::get('/settings/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/settings/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/settings/products/export', [ProductExcelController::class, 'export'])->name('products.export');
+        Route::get('/settings/products/template', [ProductExcelController::class, 'template'])->name('products.template');
+        Route::post('/settings/products/import', [ProductExcelController::class, 'import'])->name('products.import');
         Route::put('/settings/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::delete('/settings/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 

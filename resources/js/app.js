@@ -5,6 +5,7 @@ import { initPosProducts } from './pos-products';
 import { initReceiptScreen } from './pos-receipt';
 import { initReceiptWatermarks } from './receipt-image';
 import { initQrisSheet } from './qris-sheet';
+import { initDevicePing } from './device-ping';
 
 // Tunggu pembersihan data pengguna lama (perangkat bersama) sebelum membaca IndexedDB.
 deviceReady.then(async () => {
@@ -73,6 +74,8 @@ document.addEventListener('submit', async (event) => {
 }, true);
 
 // Registrasi service worker PWA (app shell offline). Hanya di HTTPS/localhost.
+initDevicePing();
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {
@@ -112,6 +115,16 @@ document.querySelectorAll('[data-flash]').forEach((flash) => {
         window.setTimeout(() => flash.remove(), 500);
     }, Math.max(4000, flash.textContent.trim().length * 70));
 });
+
+// Kolom angka sudah berisi 0: mengetik "10" di belakangnya jadi "010", dan server menolak itu
+// sebagai bilangan bulat. Buang nol di depan saat diketik.
+document.addEventListener('input', (event) => {
+    const input = event.target;
+
+    if (input.type === 'number' && /^0+\d/.test(input.value)) {
+        input.value = input.value.replace(/^0+(?=\d)/, '');
+    }
+}, true);
 
 // Toggle visibilitas input password (tombol mata di form auth)
 const eyeIcon = (hidden) => `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
@@ -612,6 +625,7 @@ if (productModal) {
     });
 
     const open = (trigger) => {
+        form.querySelector('[data-product-form-errors]')?.remove();
         const isEdit = trigger.dataset.productModalOpen === 'edit';
         const d = trigger.dataset;
 
